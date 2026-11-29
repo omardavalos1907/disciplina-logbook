@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111412">
+  <title>DISCIPLINA — Mi progreso, día a día</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111412;
+      --panel: #191d1a;
+      --panel-raised: #1d221e;
+      --line: #2b312c;
+      --text: #edf0ec;
+      --muted: #9aa39b;
+      --soft: #717b73;
+      --green: #a4d6aa;
+      --green-strong: #75b984;
+      --green-dim: #283b2d;
+      --amber: #e6c88e;
+      --red: #e19b91;
+      --radius: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body { margin: 0; min-width: 320px; background: var(--bg); color: var(--text); }
+    button, input, textarea, select { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; }
+    .shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 27px 0 24px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid #405344; border-radius: 12px; color: var(--green); font-size: 15px; font-weight: 750; letter-spacing: -.08em; }
+    h1 { margin: 0; font-size: 18px; letter-spacing: .16em; font-weight: 730; }
+    .tagline { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .quiet-button, .button, .icon-button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 11px; background: transparent; color: var(--text); cursor: pointer; transition: background .16s ease, border-color .16s ease; }
+    .quiet-button:hover, .button:hover, .icon-button:hover { background: var(--panel-raised); border-color: #465148; }
+    .button.primary { border-color: transparent; background: var(--green); color: #152019; font-weight: 700; }
+    .button.primary:hover { background: #b7e0bc; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .today { padding: 31px 0 19px; display: flex; align-items: end; justify-content: space-between; gap: 18px; }
+    .eyebrow { margin: 0 0 9px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+    .today h2 { margin: 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.15; font-weight: 620; letter-spacing: -.04em; }
+    .date-picker { min-height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); color: var(--text); color-scheme: dark; }
+    .section { margin: 22px 0; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+    .section-heading h2 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
+    .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .progress-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px 26px; padding: 22px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(120deg, #1b211c, #191d1a 72%); }
+    .progress-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .progress-count { font-size: 14px; font-weight: 600; }
+    .progress-count span { color: var(--muted); font-weight: 450; }
+    .progress-percent { color: var(--green); font-size: 30px; font-weight: 650; letter-spacing: -.05em; }
+    .progress-track { height: 7px; margin-top: 13px; overflow: hidden; border-radius: 99px; background: #303832; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--green-strong); transition: width .25s ease; }
+    .progress-note { color: var(--muted); font-size: 12px; }
+    .list-card { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+    .habit-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 56px; padding: 0 19px; border-bottom: 1px solid #272d28; cursor: pointer; transition: background .15s ease; }
+    .habit-row:last-child { border-bottom: 0; }
+    .habit-row:hover { background: #1e241f; }
+    .habit-row.is-done .habit-name { color: #aab4ab; }
+    .habit-check { width: 19px; height: 19px; margin: 0; accent-color: var(--green-strong); cursor: pointer; }
+    .habit-name { font-size: 13px; line-height: 1.45; }
+    .habit-index { color: #788179; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .reflection-card, .panel { padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+    .mood-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 22px; }
+    .mood-option { position: relative; }
+    .mood-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .mood-option span { display: inline-flex; min-height: 37px; align-items: center; padding: 0 13px; border: 1px solid var(--line); border-radius: 10px; color: #bdc5bd; font-size: 12px; cursor: pointer; transition: .15s ease; }
+    .mood-option input:checked + span { border-color: #668f6d; background: var(--green-dim); color: #c1e6c5; }
+    .mood-option input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 3px; }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .field { min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    .field-label { display: block; margin-bottom: 10px; color: #dce1dc; font-size: 13px; font-weight: 550; }
+    .scale { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+    .scale button { min-width: 0; height: 35px; border: 1px solid var(--line); border-radius: 8px; background: #171b18; color: var(--muted); cursor: pointer; }
+    .scale button[aria-pressed="true"] { border-color: #668f6d; background: var(--green-dim); color: #c1e6c5; }
+    .scale-caption { display: flex; justify-content: space-between; margin-top: 7px; color: var(--soft); font-size: 10px; }
+    textarea { display: block; width: 100%; min-height: 76px; resize: vertical; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: #151916; color: var(--text); line-height: 1.55; }
+    textarea::placeholder { color: #737e75; }
+    .field textarea.tall { min-height: 110px; }
+    .save-state { min-height: 18px; margin: 11px 1px 0; color: var(--muted); font-size: 11px; }
+    .save-state.error { color: var(--red); }
+    .section-break { margin-top: 46px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .stat-card { min-height: 98px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .stat-label { color: var(--muted); font-size: 11px; line-height: 1.35; }
+    .stat-value { margin-top: 11px; font-size: 24px; font-weight: 630; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+    .stat-value small { color: var(--muted); font-size: 12px; font-weight: 450; letter-spacing: 0; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .compare-card { padding: 17px 19px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .compare-title { margin: 0 0 13px; color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+    .compare-values { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; }
+    .compare-values strong { font-size: 21px; font-weight: 630; letter-spacing: -.04em; }
+    .compare-delta { color: var(--muted); font-size: 11px; }
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .chart-panel { min-width: 0; padding: 17px 18px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .chart-panel.wide { grid-column: 1 / -1; }
+    .chart-title { margin: 0; font-size: 13px; font-weight: 620; }
+    .chart-subtitle { margin: 5px 0 12px; color: var(--muted); font-size: 11px; }
+    .chart { display: block; width: 100%; height: auto; overflow: visible; }
+    .chart .grid-line { stroke: #303731; stroke-width: 1; }
+    .chart .axis-label { fill: #8d978f; font-size: 10px; }
+    .chart .data-line { fill: none; stroke: var(--green-strong); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .chart .data-dot { fill: var(--green); stroke: var(--panel); stroke-width: 2; }
+    .chart .data-bar { fill: #7db789; }
+    .chart-empty { display: grid; min-height: 120px; place-items: center; color: var(--soft); font-size: 12px; text-align: center; }
+    .report-controls { display: flex; align-items: center; gap: 9px; }
+    .report-controls select, .history-controls select { min-height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #151916; color: var(--text); }
+    .report-copy { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .report-copy h3 { margin: 0 0 10px; font-size: 14px; }
+    .report-copy p { margin: 7px 0; color: #bac3bb; font-size: 12px; line-height: 1.65; }
+    .report-copy .report-muted { color: var(--soft); }
+    .history-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .history-list { display: grid; gap: 7px; margin-top: 12px; }
+    .history-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); text-align: left; cursor: pointer; }
+    .history-item:hover { border-color: #4a594d; background: var(--panel-raised); }
+    .history-date { font-size: 12px; font-weight: 550; }
+    .history-meta { color: var(--muted); font-size: 11px; }
+    .empty-history { padding: 19px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 12px; text-align: center; }
+    .backup-panel { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 18px 20px; border: 1px solid #4b493b; border-radius: 14px; background: #211f19; }
+    .backup-panel strong { display: block; margin-bottom: 4px; font-size: 12px; }
+    .backup-panel p { margin: 0; color: #b7b2a1; font-size: 11px; line-height: 1.55; }
+    .backup-actions { display: flex; flex: 0 0 auto; gap: 8px; }
+    .backup-actions .button { font-size: 11px; }
+    .footer { margin-top: 44px; padding: 21px 0 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; text-align: center; }
+    .footer strong { color: #c7d0c8; font-weight: 600; }
+    .toast { position: fixed; right: 20px; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 4; max-width: min(380px, calc(100vw - 40px)); padding: 12px 16px; border: 1px solid #526b55; border-radius: 12px; background: #202a21; color: #dce9dd; font-size: 12px; box-shadow: 0 12px 35px #0006; opacity: 0; pointer-events: none; transform: translateY(8px); transition: .18s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 32px, 620px); }
+      .topbar { padding-top: 20px; }
+      .today { padding-top: 25px; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat-card:last-child { grid-column: span 2; }
+      .charts-grid { grid-template-columns: 1fr; }
+      .chart-panel.wide { grid-column: auto; }
+      .backup-panel { align-items: flex-start; flex-direction: column; }
+      .backup-actions { width: 100%; }
+      .backup-actions .button { flex: 1; }
+    }
+    @media (max-width: 480px) {
+      .shell { width: calc(100% - 28px); }
+      .brand-mark { width: 34px; height: 34px; }
+      h1 { font-size: 16px; }
+      .tagline { font-size: 11px; }
+      .top-actions .quiet-button { min-height: 36px; padding: 0 10px; font-size: 11px; }
+      .top-actions .quiet-button span { display: none; }
+      .today { align-items: flex-start; flex-direction: column; gap: 14px; }
+      .date-picker { width: 100%; }
+      .progress-card { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 18px; }
+      .progress-percent { font-size: 26px; }
+      .progress-note { grid-column: 1 / -1; }
+      .habit-row { grid-template-columns: 23px minmax(0, 1fr); min-height: 55px; gap: 12px; padding: 0 14px; }
+      .habit-index { display: none; }
+      .reflection-card, .panel { padding: 17px; }
+      .field-grid { grid-template-columns: 1fr; gap: 19px; }
+      .field.full { grid-column: auto; }
+      .scale { gap: 4px; }
+      .scale button { height: 34px; font-size: 11px; }
+      .section-break { margin-top: 37px; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .history-head { align-items: flex-start; flex-direction: column; }
+      .report-controls { width: 100%; }
+      .report-controls select { flex: 1; }
+      .history-item { align-items: flex-start; flex-direction: column; gap: 5px; }
+      #reports > .section-heading { align-items: flex-start; flex-direction: column; }
+    }
+    @media print {
+      :root { color-scheme: light; }
+      body { background: white; color: #171a17; }
+      .shell { width: 100%; }
+      .topbar, .today, .section, .footer { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">D.</div>
+        <div>
+          <h1>DISCIPLINA</h1>
+          <p class="tagline">Mi progreso, día a día</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="quiet-button" type="button" id="jumpHistory" aria-label="Ir al historial">▤ <span>Historial</span></button>
+        <button class="quiet-button" type="button" id="jumpBackup" aria-label="Ir a copias de seguridad">↗ <span>Respaldo</span></button>
+      </div>
+    </header>
+
+    <section class="today" aria-labelledby="dateHeading">
+      <div>
+        <p class="eyebrow">Un día a la vez</p>
+        <h2 id="dateHeading"></h2>
+      </div>
+      <label class="visually-hidden" for="datePicker">Seleccionar fecha para consultar o editar</label>
+      <input class="date-picker" id="datePicker" type="date">
+    </section>
+
+    <section class="section" aria-label="Progreso diario">
+      <div class="progress-card">
+        <div>
+          <div class="progress-top">
+            <div class="progress-count"><span id="completedCount">0</span>/17 <span>actividades completadas</span></div>
+            <div class="progress-percent" id="progressPercent">0%</div>
+          </div>
+          <div class="progress-track" role="progressbar" id="progressBar" aria-label="Progreso del día" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <div class="progress-note" id="pendingCount">17 pendientes</div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="habitsHeading">
+      <div class="section-heading">
+        <div>
+          <h2 id="habitsHeading">Tu día</h2>
+          <p>Un registro personal, sin presión por llegar al 100%.</p>
+        </div>
+      </div>
+      <div class="list-card" id="habitList" aria-label="Lista diaria de 17 actividades"></div>
+      <p class="save-state" id="dailySaveState" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="section" aria-labelledby="feelingHeading">
+      <div class="section-heading">
+        <div>
+          <h2 id="feelingHeading">¿CÓMO ME SENTÍ HOY?</h2>
+          <p>Observar cómo te sientes también es avanzar.</p>
+        </div>
+      </div>
+      <div class="reflection-card">
+        <fieldset style="border:0;padding:0;margin:0">
+          <legend class="field-label">¿Cómo me sentí hoy?</legend>
+          <div class="mood-options" id="moodOptions"></div>
+        </fieldset>
+        <div class="field-grid">
+          <div class="field">
+            <span class="field-label">¿Cuál fue mi nivel de energía?</span>
+            <div class="scale" id="energyScale" role="group" aria-label="Nivel de energía del 1 al 10"></div>
+            <div class="scale-caption"><span>Muy baja</span><span>Muy alta</span></div>
+          </div>
+          <div class="field">
+            <span class="field-label">¿Cuál fue mi nivel de estrés?</span>
+            <div class="scale" id="stressScale" role="group" aria-label="Nivel de estrés del 1 al 10"></div>
+            <div class="scale-caption"><span>Muy bajo</span><span>Muy alto</span></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="wellDone">¿Qué hice bien hoy?</label>
+            <textarea id="wellDone" placeholder="Reconoce algo que quieras recordar…"></textarea>
+          </div>
+          <div class="field">
+            <label class="field-label" for="improve">¿Qué puedo mejorar mañana?</label>
+            <textarea id="improve" placeholder="Un paso pequeño y posible…"></textarea>
+          </div>
+          <div class="field full">
+            <label class="field-label" for="reflection">Reflexión personal del día</label>
+            <textarea class="tall" id="reflection" placeholder="Escribe lo que quieras. Este espacio es solo tuyo…"></textarea>
+          </div>
+        </div>
+        <p class="save-state" id="reflectionSaveState" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="section section-break" id="dashboard" aria-labelledby="dashboardHeading">
+      <div class="section-heading">
+        <div>
+          <h2 id="dashboardHeading">Tu progreso, en perspectiva</h2>
+          <p>Estadísticas calculadas únicamente con tus registros guardados.</p>
+        </div>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="compare-grid" id="compareGrid"></div>
+    </section>
+
+    <section class="section" aria-label="Gráficas de progreso">
+      <div class="charts-grid" id="chartsGrid">
+        <article class="chart-panel">
+          <h3 class="chart-title">Cumplimiento diario</h3>
+          <p class="chart-subtitle">Últimos 30 días con actividad registrada</p>
+          <div id="dailyChart"></div>
+        </article>
+        <article class="chart-panel">
+          <h3 class="chart-title">Evolución semanal</h3>
+          <p class="chart-subtitle">Promedio semanal de actividades completadas</p>
+          <div id="weeklyChart"></div>
+        </article>
+        <article class="chart-panel">
+          <h3 class="chart-title">Evolución mensual</h3>
+          <p class="chart-subtitle">Promedio mensual de cumplimiento</p>
+          <div id="monthlyChart"></div>
+        </article>
+        <article class="chart-panel">
+          <h3 class="chart-title">Energía y estrés</h3>
+          <p class="chart-subtitle">Lecturas registradas durante los últimos 14 días</p>
+          <div id="wellbeingChart"></div>
+        </article>
+        <article class="chart-panel">
+          <h3 class="chart-title">Estado de ánimo</h3>
+          <p class="chart-subtitle">Cada punto representa la opción que registraste</p>
+          <div id="moodChart"></div>
+        </article>
+        <article class="chart-panel wide">
+          <h3 class="chart-title">Frecuencia por actividad</h3>
+          <p class="chart-subtitle">Porcentaje de días registrados en que completaste cada actividad</p>
+          <div id="activityChart"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="reports" aria-labelledby="reportsHeading">
+      <div class="section-heading">
+        <div>
+          <h2 id="reportsHeading">Informes personales</h2>
+          <p>Observaciones descriptivas y recomendaciones amables, sin diagnósticos.</p>
+        </div>
+        <div class="report-controls">
+          <label class="visually-hidden" for="reportPeriod">Periodo del informe</label>
+          <select id="reportPeriod"><option value="week">Esta semana</option><option value="month">Este mes</option></select>
+          <button class="button" id="downloadReport" type="button">Descargar informe</button>
+        </div>
+      </div>
+      <div class="report-copy" id="reportCopy" aria-live="polite"></div>
+    </section>
+
+    <section class="section" id="history" aria-labelledby="historyHeading">
+      <div class="history-head">
+        <div class="section-heading" style="margin:0">
+          <div>
+            <h2 id="historyHeading">Historial</h2>
+            <p>Selecciona cualquier día guardado para revisarlo.</p>
+          </div>
+        </div>
+        <div class="history-controls">
+          <label class="visually-hidden" for="historyFilter">Filtrar el historial</label>
+          <select id="historyFilter"><option value="all">Todos los registros</option><option value="reflections">Con registro emocional</option><option value="habits">Con actividades</option></select>
+        </div>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <section class="section" id="backup" aria-labelledby="backupHeading">
+      <div class="section-heading">
+        <div>
+          <h2 id="backupHeading">Tus datos y respaldos</h2>
+          <p>Conserva una copia para cuidar tus registros.</p>
+        </div>
+      </div>
+      <div class="backup-panel">
+        <div>
+          <strong>Almacenamiento local en este navegador</strong>
+          <p>Tus datos se guardan en este dispositivo y navegador; no se sincronizan entre dispositivos. Borrar los datos del navegador, cambiar de navegador o perder el dispositivo puede eliminarlos. Exporta respaldos periódicamente.</p>
+        </div>
+        <div class="backup-actions">
+          <button class="button" id="exportData" type="button">Exportar JSON</button>
+          <button class="button" id="importData" type="button">Importar respaldo</button>
+          <input class="visually-hidden" id="importFile" type="file" accept="application/json,.json">
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer"><strong>DISCIPLINA: un día a la vez.</strong><br>El progreso sostenible también incluye descanso y días difíciles.</footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "disciplina-logbook-v1";
+      const ACTIVITIES = [
+        "Aire libre.",
+        "Ejercicio físico linfático.",
+        "Leer 10 páginas.",
+        "Comer bien 3 veces al día.",
+        "Proteína y creatina (según indicación de mi nutriólogo).",
+        "Gym u OrangeTheory.",
+        "Sauna.",
+        "Meditación.",
+        "Ordenar departamento.",
+        "Aguante sexual.",
+        "Medicamentos en orden.",
+        "Regular tiempo de pantalla.",
+        "Dormir 7+ horas.",
+        "Skin Care.",
+        "Hidratación de agua: 2.8 litros.",
+        "Ejercicios de flexibilidad.",
+        "Computación."
+      ];
+      const MOODS = ["Excelente", "Bien", "Normal", "Triste", "Ansioso", "Desmotivado", "Estresado"];
+      const $ = (selector) => document.querySelector(selector);
+      let data = loadData();
+      let selectedDate = localDateKey(new Date());
+      let toastTimer;
+
+      function localDateKey(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function validDateKey(key) {
+        if (typeof key !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+        const date = new Date(`${key}T12:00:00`);
+        return !Number.isNaN(date.getTime()) && localDateKey(date) === key;
+      }
+
+      function emptyRecord() {
+        return { activities: Array(ACTIVITIES.length).fill(false), mood: "", energy: null, stress: null, wellDone: "", improve: "", reflection: "", updatedAt: "" };
+      }
+
+      function cleanRecord(value) {
+        if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+        const record = emptyRecord();
+        if (Array.isArray(value.activities)) {
+          record.activities = Array.from({ length: ACTIVITIES.length }, (_, i) => value.activities[i] === true);
+        }
+        record.mood = MOODS.includes(value.mood) ? value.mood : "";
+        for (const key of ["energy", "stress"]) {
+          record[key] = Number.isInteger(value[key]) && value[key] >= 1 && value[key] <= 10 ? value[key] : null;
+        }
+        for (const key of ["wellDone", "improve", "reflection"]) {
+          record[key] = typeof value[key] === "string" ? value[key].slice(0, 20000) : "";
+        }
+        record.updatedAt = typeof value.updatedAt === "string" ? value.updatedAt : "";
+        return record;
+      }
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { version: 1, records: {} };
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object" || !parsed.records || typeof parsed.records !== "object" || Array.isArray(parsed.records)) {
+            throw new Error("El formato guardado no es válido.");
+          }
+          const records = {};
+          for (const [date, record] of Object.entries(parsed.records)) {
+            if (validDateKey(date)) {
+              const clean = cleanRecord(record);
+              if (clean) records[date] = clean;
+            }
+          }
+          return { version: 1, records };
+        } catch (error) {
+          console.error("No se pudieron recuperar los datos de DISCIPLINA:", error);
+          setTimeout(() => showToast("No se pudieron leer algunos datos guardados. Exporta un respaldo si aún puedes acceder a ellos.", true), 0);
+          return { version: 1, records: {} };
+        }
+      }
+
+      function writeData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          $("#dailySaveState").textContent = "Guardado en este dispositivo.";
+          $("#dailySaveState").classList.remove("error");
+          $("#reflectionSaveState").textContent = "Guardado en este dispositivo.";
+          $("#reflectionSaveState").classList.remove("error");
+          return true;
+        } catch (error) {
+          console.error("No se pudieron guardar los datos de DISCIPLINA:", error);
+          const message = "No se pudo guardar: el almacenamiento local puede estar lleno o deshabilitado. Exporta tus datos si es posible.";
+          for (const selector of ["#dailySaveState", "#reflectionSaveState"]) {
+            $(selector).textContent = message;
+            $(selector).classList.add("error");
+          }
+          showToast(message, true);
+          return false;
+        }
+      }
+
+      function recordFor(date = selectedDate) {
+        return data.records[date] || emptyRecord();
+      }
+
+      function recordHasContent(record) {
+        return record.activities.some(Boolean) || Boolean(record.mood) || record.energy !== null || record.stress !== null ||
+          Boolean(record.wellDone.trim() || record.improve.trim() || record.reflection.trim());
+      }
+
+      function ensureRecord() {
+        if (!data.records[selectedDate]) data.records[selectedDate] = emptyRecord();
+        return data.records[selectedDate];
+      }
+
+      function saveAndRefresh() {
+        const record = ensureRecord();
+        record.updatedAt = new Date().toISOString();
+        if (writeData()) refreshAnalytics();
+      }
+
+      function showToast(message, isError = false) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.style.borderColor = isError ? "#80564f" : "";
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+      }
+
+      function formatDate(key, options = { weekday: "long", day: "numeric", month: "long", year: "numeric" }) {
+        return new Intl.DateTimeFormat("es-MX", options).format(new Date(`${key}T12:00:00`));
+      }
+
+      function buildInputs() {
+        const list = $("#habitList");
+        list.replaceChildren();
+        ACTIVITIES.forEach((name, index) => {
+          const label = document.createElement("label");
+          label.className = "habit-row";
+          label.innerHTML = `<input class="habit-check" type="checkbox" aria-label="${escapeHTML(name)}"><span class="habit-name">${escapeHTML(name)}</span><span class="habit-index">${String(index + 1).padStart(2, "0")}</span>`;
+          const checkbox = label.querySelector("input");
+          checkbox.addEventListener("change", () => {
+            const record = ensureRecord();
+            record.activities[index] = checkbox.checked;
+            label.classList.toggle("is-done", checkbox.checked);
+            saveAndRefresh();
+            renderProgress(record);
+          });
+          list.append(label);
+        });
+
+        const moodOptions = $("#moodOptions");
+        MOODS.forEach((mood) => {
+          const label = document.createElement("label");
+          label.className = "mood-option";
+          label.innerHTML = `<input type="radio" name="mood" value="${escapeHTML(mood)}"><span>${escapeHTML(mood)}</span>`;
+          const input = label.querySelector("input");
+          input.addEventListener("change", () => {
+            ensureRecord().mood = input.value;
+            saveAndRefresh();
+          });
+          moodOptions.append(label);
+        });
+
+        for (const [field, container] of [["energy", $("#energyScale")], ["stress", $("#stressScale")]]) {
+          for (let score = 1; score <= 10; score++) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = String(score);
+            button.dataset.value = String(score);
+            button.setAttribute("aria-label", `${score} de 10`);
+            button.setAttribute("aria-pressed", "false");
+            button.addEventListener("click", () => {
+              const record = ensureRecord();
+              record[field] = record[field] === score ? null : score;
+              saveAndRefresh();
+              renderDay(record);
+            });
+            container.append(button);
+          }
+        }
+
+        for (const field of ["wellDone", "improve", "reflection"]) {
+          $(`#${field}`).addEventListener("input", (event) => {
+            ensureRecord()[field] = event.currentTarget.value;
+            saveAndRefresh();
+          });
+        }
+      }
+
+      function escapeHTML(text) {
+        return String(text).replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[character]);
+      }
+
+      function renderProgress(record) {
+        const complete = record.activities.filter(Boolean).length;
+        const pending = ACTIVITIES.length - complete;
+        const percent = Math.round((complete / ACTIVITIES.length) * 100);
+        $("#completedCount").textContent = complete;
+        $("#pendingCount").textContent = `${pending} ${pending === 1 ? "pendiente" : "pendientes"}`;
+        $("#progressPercent").textContent = `${percent}%`;
+        $("#progressFill").style.width = `${percent}%`;
+        $("#progressBar").setAttribute("aria-valuenow", String(percent));
+      }
+
+      function renderDay(record = recordFor()) {
+        $("#datePicker").value = selectedDate;
+        $("#dateHeading").textContent = formatDate(selectedDate);
+        const checks = $("#habitList").querySelectorAll(".habit-check");
+        checks.forEach((checkbox, index) => {
+          checkbox.checked = record.activities[index] === true;
+          checkbox.closest(".habit-row").classList.toggle("is-done", checkbox.checked);
+        });
+        for (const moodInput of document.querySelectorAll('input[name="mood"]')) moodInput.checked = moodInput.value === record.mood;
+        for (const field of ["energy", "stress"]) {
+          document.querySelectorAll(`#${field}Scale button`).forEach((button) => {
+            button.setAttribute("aria-pressed", String(Number(button.dataset.value) === record[field]));
+          });
+        }
+        for (const field of ["wellDone", "improve", "reflection"]) $(`#${field}`).value = record[field];
+        renderProgress(record);
+        $("#dailySaveState").textContent = recordHasContent(record) ? "Guardado en este dispositivo." : "";
+        $("#reflectionSaveState").textContent = recordHasContent(record) ? "Guardado en este dispositivo." : "";
+      }
+
+      function meaningfulRecords() {
+        return Object.entries(data.records)
+          .filter(([, record]) => recordHasContent(record))
+          .sort(([a], [b]) => a.localeCompare(b));
+      }
+
+      function percentFor(record) {
+        return Math.round((record.activities.filter(Boolean).length / ACTIVITIES.length) * 100);
+      }
+
+      function dateShift(key, days) {
+        const date = new Date(`${key}T12:00:00`);
+        date.setDate(date.getDate() + days);
+        return localDateKey(date);
+      }
+
+      function weekStart(key) {
+        const date = new Date(`${key}T12:00:00`);
+        const weekday = (date.getDay() + 6) % 7;
+        date.setDate(date.getDate() - weekday);
+        return localDateKey(date);
+      }
+
+      function monthKey(key) { return key.slice(0, 7); }
+
+      function recordsInRange(records, start, end) {
+        return records.filter(([date]) => date >= start && date <= end);
+      }
+
+      function average(values) {
+        const actual = values.filter((value) => Number.isFinite(value));
+        return actual.length ? actual.reduce((sum, value) => sum + value, 0) / actual.length : null;
+      }
+
+      function formatAverage(value, suffix = "%") {
+        return value === null ? "—" : `${Math.round(value)}${suffix}`;
+      }
+
+      function buildStats(records) {
+        const percentages = records.map(([, record]) => percentFor(record));
+        const totalActivities = records.reduce((sum, [, record]) => sum + record.activities.filter(Boolean).length, 0);
+        let streak = 0;
+        if (records.length) {
+          const dateSet = new Set(records.map(([date]) => date));
+          let cursor = localDateKey(new Date());
+          if (!dateSet.has(cursor)) cursor = dateShift(cursor, -1);
+          while (dateSet.has(cursor)) {
+            streak += 1;
+            cursor = dateShift(cursor, -1);
+          }
+        }
+        const stats = [
+          ["Días registrados", String(records.length), ""],
+          ["Promedio completado", formatAverage(average(percentages)), ""],
+          ["Mejor cumplimiento", formatAverage(percentages.length ? Math.max(...percentages) : null), ""],
+          ["Días consecutivos", String(streak), ""],
+          ["Actividades completadas", String(totalActivities), "en total"]
+        ];
+        $("#statsGrid").replaceChildren(...stats.map(([label, value, note]) => {
+          const card = document.createElement("div");
+          card.className = "stat-card";
+          card.innerHTML = `<div class="stat-label">${label}</div><div class="stat-value">${value} <small>${note}</small></div>`;
+          return card;
+        }));
+
+        const thisWeekStart = weekStart(selectedDate);
+        const lastWeekStart = dateShift(thisWeekStart, -7);
+        const thisWeek = recordsInRange(records, thisWeekStart, dateShift(thisWeekStart, 6));
+        const lastWeek = recordsInRange(records, lastWeekStart, dateShift(lastWeekStart, 6));
+        const thisMonth = records.filter(([date]) => monthKey(date) === monthKey(selectedDate));
+        const previousMonthDate = new Date(`${selectedDate}T12:00:00`);
+        previousMonthDate.setDate(1);
+        previousMonthDate.setMonth(previousMonthDate.getMonth() - 1);
+        const previousMonth = monthKey(localDateKey(previousMonthDate));
+        const lastMonth = records.filter(([date]) => monthKey(date) === previousMonth);
+        const comparisons = [
+          ["Esta semana", "Semana anterior", average(thisWeek.map(([, r]) => percentFor(r))), average(lastWeek.map(([, r]) => percentFor(r)))],
+          ["Este mes", "Mes anterior", average(thisMonth.map(([, r]) => percentFor(r))), average(lastMonth.map(([, r]) => percentFor(r)))]
+        ];
+        $("#compareGrid").replaceChildren(...comparisons.map(([currentLabel, previousLabel, current, previous]) => {
+          const delta = current === null || previous === null ? "Sin datos suficientes para comparar" : `${current - previous > 0 ? "+" : ""}${Math.round(current - previous)} puntos frente al periodo anterior`;
+          const card = document.createElement("div");
+          card.className = "compare-card";
+          card.innerHTML = `<p class="compare-title">${currentLabel} · ${previousLabel}</p><div class="compare-values"><span>${currentLabel} <strong>${formatAverage(current)}</strong></span><span>${previousLabel} <strong>${formatAverage(previous)}</strong></span></div><div class="compare-delta">${delta}</div>`;
+          return card;
+        }));
+      }
+
+      function svgStart(height, label) {
+        return `<svg class="chart" viewBox="0 0 720 ${height}" role="img" aria-label="${escapeHTML(label)}" xmlns="http://www.w3.org/2000/svg"><title>${escapeHTML(label)}</title>`;
+      }
+
+      function emptyChart(container, message = "Aún no hay registros suficientes para mostrar esta gráfica.") {
+        container.innerHTML = `<div class="chart-empty">${escapeHTML(message)}</div>`;
+      }
+
+      function renderLineChart(container, entries, title, { min = 0, max = 100, color = "var(--green-strong)", suffix = "%", height = 220 } = {}) {
+        const actual = entries.filter((entry) => Number.isFinite(entry.value));
+        if (!actual.length) return emptyChart(container);
+        const left = 44, right = 704, top = 18, bottom = height - 33;
+        const range = max - min || 1;
+        const x = (index) => entries.length === 1 ? (left + right) / 2 : left + index * (right - left) / (entries.length - 1);
+        const y = (value) => bottom - ((value - min) / range) * (bottom - top);
+        let svg = svgStart(height, title);
+        for (let tick = 0; tick <= 4; tick++) {
+          const value = min + range * tick / 4;
+          const yy = y(value);
+          svg += `<line class="grid-line" x1="${left}" y1="${yy}" x2="${right}" y2="${yy}"/><text class="axis-label" x="${left - 8}" y="${yy + 3}" text-anchor="end">${Math.round(value)}${suffix}</text>`;
+        }
+        let previous = null;
+        entries.forEach((entry, index) => {
+          const cx = x(index);
+          if (Number.isFinite(entry.value)) {
+            const cy = y(entry.value);
+            if (previous) svg += `<line x1="${previous.x}" y1="${previous.y}" x2="${cx}" y2="${cy}" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>`;
+            svg += `<circle class="data-dot" cx="${cx}" cy="${cy}" r="4"><title>${escapeHTML(entry.label)}: ${Math.round(entry.value)}${suffix}</title></circle>`;
+            previous = { x: cx, y: cy };
+          } else previous = null;
+        });
+        const labelIndexes = new Set([0, Math.floor((entries.length - 1) / 2), entries.length - 1]);
+        for (const index of labelIndexes) {
+          if (entries[index]) svg += `<text class="axis-label" x="${x(index)}" y="${height - 8}" text-anchor="${index === 0 ? "start" : index === entries.length - 1 ? "end" : "middle"}">${escapeHTML(entries[index].short || entries[index].label)}</text>`;
+        }
+        svg += "</svg>";
+        container.innerHTML = svg;
+      }
+
+      function renderMoodChart(container, entries) {
+        if (!entries.length) return emptyChart(container);
+        const height = 240;
+        const left = 120, right = 704, top = 18, bottom = height - 31;
+        const rowHeight = (bottom - top) / MOODS.length;
+        const x = (index) => entries.length === 1 ? (left + right) / 2 : left + index * (right - left) / (entries.length - 1);
+        let svg = svgStart(height, "Estados de ánimo registrados");
+        MOODS.forEach((mood, index) => {
+          const cy = top + rowHeight * (index + 0.5);
+          svg += `<line class="grid-line" x1="${left}" y1="${cy}" x2="${right}" y2="${cy}"/><text class="axis-label" x="${left - 10}" y="${cy + 3}" text-anchor="end">${escapeHTML(mood)}</text>`;
+        });
+        entries.forEach((entry, index) => {
+          const cy = top + rowHeight * (MOODS.indexOf(entry.mood) + 0.5);
+          svg += `<circle class="data-dot" cx="${x(index)}" cy="${cy}" r="5"><title>${escapeHTML(entry.label)}: ${escapeHTML(entry.mood)}</title></circle>`;
+        });
+        const labelIndexes = new Set([0, Math.floor((entries.length - 1) / 2), entries.length - 1]);
+        for (const index of labelIndexes) {
+          svg += `<text class="axis-label" x="${x(index)}" y="${height - 7}" text-anchor="${index === 0 ? "start" : index === entries.length - 1 ? "end" : "middle"}">${escapeHTML(entries[index].short)}</text>`;
+        }
+        container.innerHTML = `${svg}</svg>`;
+      }
+
+      function renderActivityChart(container, records) {
+        if (!records.length) return emptyChart(container);
+        const height = ACTIVITIES.length * 27 + 16;
+        let svg = svgStart(height, "Frecuencia de cumplimiento por actividad");
+        ACTIVITIES.forEach((name, index) => {
+          const count = records.reduce((total, [, record]) => total + (record.activities[index] ? 1 : 0), 0);
+          const percent = (count / records.length) * 100;
+          const y = index * 27 + 9;
+          svg += `<text class="axis-label" x="0" y="${y + 13}">${escapeHTML(name)}</text><rect x="370" y="${y}" width="264" height="16" rx="8" fill="#303731"/><rect class="data-bar" x="370" y="${y}" width="${264 * percent / 100}" height="16" rx="8"><title>${escapeHTML(name)}: ${Math.round(percent)}% (${count}/${records.length} días registrados)</title></rect><text class="axis-label" x="645" y="${y + 13}">${Math.round(percent)}%</text>`;
+        });
+        container.innerHTML = `${svg}</svg>`;
+      }
+
+      function renderCharts(records) {
+        const lastThirty = records.slice(-30);
+        renderLineChart($("#dailyChart"), lastThirty.map(([date, record]) => ({ label: formatDate(date, { day: "numeric", month: "short" }), short: date.slice(8), value: percentFor(record) })), "Porcentaje diario de actividades completadas");
+
+        const currentWeek = new Date(`${selectedDate}T12:00:00`);
+        const weeklyEntries = [];
+        for (let offset = -7; offset <= 0; offset++) {
+          const date = new Date(currentWeek);
+          date.setDate(date.getDate() + offset * 7);
+          const start = weekStart(localDateKey(date));
+          const end = dateShift(start, 6);
+          const group = recordsInRange(records, start, end);
+          weeklyEntries.push({ label: `Semana del ${formatDate(start, { day: "numeric", month: "short" })}`, short: formatDate(start, { day: "numeric", month: "short" }), value: group.length ? average(group.map(([, r]) => percentFor(r))) : null });
+        }
+        renderLineChart($("#weeklyChart"), weeklyEntries, "Evolución semanal del cumplimiento");
+
+        const monthDate = new Date(`${selectedDate}T12:00:00`);
+        const monthlyEntries = [];
+        for (let offset = -5; offset <= 0; offset++) {
+          const date = new Date(monthDate.getFullYear(), monthDate.getMonth() + offset, 1, 12);
+          const key = localDateKey(date).slice(0, 7);
+          const group = records.filter(([recordDate]) => monthKey(recordDate) === key);
+          monthlyEntries.push({ label: new Intl.DateTimeFormat("es-MX", { month: "long", year: "numeric" }).format(date), short: new Intl.DateTimeFormat("es-MX", { month: "short" }).format(date), value: group.length ? average(group.map(([, r]) => percentFor(r))) : null });
+        }
+        renderLineChart($("#monthlyChart"), monthlyEntries, "Evolución mensual del cumplimiento");
+
+        const wellbeingRecords = records.filter(([, r]) => r.energy !== null || r.stress !== null).slice(-14);
+        if (wellbeingRecords.length) {
+          const entries = wellbeingRecords.map(([date, record]) => ({ label: formatDate(date, { day: "numeric", month: "short" }), short: date.slice(8), value: record.energy }));
+          renderLineChart($("#wellbeingChart"), entries, "Nivel de energía registrado", { min: 1, max: 10, suffix: "", height: 205 });
+          const stressSvgContainer = document.createElement("div");
+          stressSvgContainer.style.marginTop = "-15px";
+          const stressEntries = wellbeingRecords.map(([date, record]) => ({ label: formatDate(date, { day: "numeric", month: "short" }), short: date.slice(8), value: record.stress }));
+          renderLineChart(stressSvgContainer, stressEntries, "Nivel de estrés registrado", { min: 1, max: 10, color: "#d4a778", suffix: "", height: 205 });
+          $("#wellbeingChart").append(stressSvgContainer);
+          $("#wellbeingChart").insertAdjacentHTML("beforeend", '<p class="chart-subtitle">Verde: energía · Ámbar: estrés</p>');
+          const first = $("#wellbeingChart svg");
+          if (first) first.querySelectorAll(".data-line").forEach((line) => line.setAttribute("stroke", "var(--green-strong)"));
+        } else emptyChart($("#wellbeingChart"));
+
+        const moodRecords = records.filter(([, record]) => record.mood).slice(-14);
+        renderMoodChart($("#moodChart"), moodRecords.map(([date, record]) => ({
+          label: `${formatDate(date, { day: "numeric", month: "short" })}: ${record.mood}`,
+          short: date.slice(8),
+          mood: record.mood
+        })));
+        renderActivityChart($("#activityChart"), records);
+      }
+
+      function summarizeReport(records, period) {
+        const start = period === "week" ? weekStart(selectedDate) : `${monthKey(selectedDate)}-01`;
+        let end;
+        if (period === "week") end = dateShift(start, 6);
+        else {
+          const date = new Date(`${start}T12:00:00`);
+          date.setMonth(date.getMonth() + 1);
+          end = dateShift(localDateKey(date), -1);
+        }
+        const selected = recordsInRange(records, start, end);
+        const label = period === "week"
+          ? `Semana del ${formatDate(start, { day: "numeric", month: "long" })} al ${formatDate(end, { day: "numeric", month: "long" })}`
+          : new Intl.DateTimeFormat("es-MX", { month: "long", year: "numeric" }).format(new Date(`${start}T12:00:00`));
+        if (!selected.length) {
+          return { label, selected, paragraphs: ["Aún no hay registros en este periodo. Cuando quieras, puedes empezar con una nota o una actividad; no hay una meta que tengas que alcanzar."] };
+        }
+
+        const activityCounts = ACTIVITIES.map((name, index) => ({
+          name,
+          count: selected.reduce((total, [, record]) => total + (record.activities[index] ? 1 : 0), 0)
+        }));
+        const ranked = [...activityCounts].sort((a, b) => b.count - a.count);
+        const top = ranked.filter((item) => item.count > 0).slice(0, 3);
+        const low = [...activityCounts].filter((item) => item.count < selected.length).sort((a, b) => a.count - b.count).slice(0, 2);
+        const completion = average(selected.map(([, record]) => percentFor(record)));
+        const energies = selected.map(([, r]) => r.energy).filter(Number.isFinite);
+        const stresses = selected.map(([, r]) => r.stress).filter(Number.isFinite);
+        const moods = selected.filter(([, r]) => r.mood).map(([, r]) => r.mood);
+        const weekdayCounts = new Map();
+        for (const [date, record] of selected) {
+          const weekday = formatDate(date, { weekday: "long" });
+          const item = weekdayCounts.get(weekday) || [];
+          item.push(percentFor(record));
+          weekdayCounts.set(weekday, item);
+        }
+        const bestDay = [...weekdayCounts.entries()].map(([day, values]) => [day, average(values)]).sort((a, b) => b[1] - a[1])[0];
+        const paragraphs = [
+          `En ${selected.length} ${selected.length === 1 ? "día registrado" : "días registrados"}, completaste en promedio el ${Math.round(completion)}% de tus actividades. Cada registro es información, no una calificación.`
+        ];
+        paragraphs.push(top.length
+          ? `Tus hábitos más constantes fueron ${top.map((item) => `${item.name.replace(/\.$/, "")} (${item.count}/${selected.length})`).join(", ")}.`
+          : "Aún no hay actividades completadas en este periodo. Registrar cómo fue el día también cuenta como observar tu proceso.");
+        if (low.length) paragraphs.push(`Si te resulta útil, podrías elegir un paso pequeño para ${low.map((item) => item.name.replace(/\.$/, "")).join(" y ")}; no hace falta intentar cambiar todo a la vez.`);
+        if (bestDay && weekdayCounts.size > 1) paragraphs.push(`Entre los días con registros, ${bestDay[0]} tuvo el promedio más alto (${Math.round(bestDay[1])}%). Es una observación del periodo, no una expectativa.`);
+        paragraphs.push(energies.length
+          ? `Tu energía promedio fue ${average(energies).toFixed(1)}/10, a partir de ${energies.length} ${energies.length === 1 ? "respuesta" : "respuestas"}.`
+          : "No registraste niveles de energía durante este periodo.");
+        if (energies.length >= 4) {
+          const midpoint = Math.ceil(energies.length / 2);
+          const energyChange = average(energies.slice(midpoint)) - average(energies.slice(0, midpoint));
+          const energyTrend = energyChange > 0.5 ? "subió" : energyChange < -0.5 ? "bajó" : "se mantuvo parecida";
+          paragraphs.push(`Comparando las respuestas disponibles de la primera y la segunda parte del periodo, tu energía ${energyTrend}. Es una observación de tus registros, no una valoración.`);
+        } else if (energies.length > 1) paragraphs.push("Hay pocos registros de energía en este periodo para observar un cambio entre semanas o partes del mes.");
+        if (stresses.length) paragraphs.push(`El nivel de estrés promedio registrado fue ${average(stresses).toFixed(1)}/10 (${stresses.length} ${stresses.length === 1 ? "respuesta" : "respuestas"}).`);
+
+        if (moods.length >= 2) {
+          const midpoint = Math.ceil(moods.length / 2);
+          const earlier = moods.slice(0, midpoint);
+          const recent = moods.slice(midpoint);
+          const mostFrequent = (values) => MOODS.find((mood) => values.filter((value) => value === mood).length === Math.max(...MOODS.map((option) => values.filter((value) => value === option).length)));
+          if (recent.length) {
+            paragraphs.push(`La opción de ánimo más frecuente pasó de “${mostFrequent(earlier)}” en la primera parte a “${mostFrequent(recent)}” en la parte más reciente. Es una descripción de tus respuestas, sin clasificarlas como mejores o peores.`);
+          } else paragraphs.push(`Registraste tu estado de ánimo ${moods.length} veces; aún hay pocos datos para observar una tendencia.`);
+        } else paragraphs.push("Hay pocos registros de ánimo para observar una tendencia todavía.");
+
+        if (energies.length >= 3 && top.length) {
+          const highEnergy = selected.filter(([, r]) => r.energy !== null && r.energy >= 7);
+          const lowEnergy = selected.filter(([, r]) => r.energy !== null && r.energy <= 4);
+          const topHabit = top[0];
+          if (highEnergy.length >= 2 && lowEnergy.length >= 2) {
+            const highRate = average(highEnergy.map(([, r]) => r.activities[ACTIVITIES.indexOf(topHabit.name)] ? 100 : 0));
+            const lowRate = average(lowEnergy.map(([, r]) => r.activities[ACTIVITIES.indexOf(topHabit.name)] ? 100 : 0));
+            paragraphs.push(`En tus registros, “${topHabit.name.replace(/\.$/, "")}” aparece ${highRate > lowRate ? "con mayor frecuencia" : highRate < lowRate ? "con menor frecuencia" : "con frecuencia similar"} en días con energía alta frente a días con energía baja. Esta coincidencia no demuestra una relación causal.`);
+          } else paragraphs.push("Aún no hay suficientes registros de energía en distintos niveles para comparar con tus hábitos.");
+        } else paragraphs.push("Aún no hay suficientes datos para explorar patrones entre energía y hábitos.");
+        return { label, selected, paragraphs };
+      }
+
+      function renderReport() {
+        const period = $("#reportPeriod").value;
+        const report = summarizeReport(meaningfulRecords(), period);
+        const wrapper = document.createElement("div");
+        const title = document.createElement("h3");
+        title.textContent = report.label;
+        wrapper.append(title);
+        report.paragraphs.forEach((text) => {
+          const paragraph = document.createElement("p");
+          paragraph.textContent = text;
+          wrapper.append(paragraph);
+        });
+        const note = document.createElement("p");
+        note.className = "report-muted";
+        note.textContent = "Informe descriptivo, generado localmente a partir de tus datos. No ofrece diagnósticos ni recomendaciones médicas.";
+        wrapper.append(note);
+        $("#reportCopy").replaceChildren(wrapper);
+      }
+
+      function renderHistory(records) {
+        const filter = $("#historyFilter").value;
+        const filtered = records.filter(([, record]) => {
+          if (filter === "habits") return record.activities.some(Boolean);
+          if (filter === "reflections") return Boolean(record.mood || record.energy !== null || record.stress !== null || record.wellDone || record.improve || record.reflection);
+          return true;
+        }).slice().reverse();
+        const list = $("#historyList");
+        list.replaceChildren();
+        if (!filtered.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-history";
+          empty.textContent = "Todavía no hay días guardados en esta vista. Tus días vacíos no se guardan automáticamente.";
+          list.append(empty);
+          return;
+        }
+        filtered.forEach(([date, record]) => {
+          const completed = record.activities.filter(Boolean).length;
+          const item = document.createElement("button");
+          item.className = "history-item";
+          item.type = "button";
+          item.innerHTML = `<span class="history-date">${escapeHTML(formatDate(date))}</span><span class="history-meta">${completed}/17 actividades · ${percentFor(record)}%${record.mood ? ` · Ánimo: ${escapeHTML(record.mood)}` : ""}</span>`;
+          item.addEventListener("click", () => {
+            selectedDate = date;
+            renderDay();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          list.append(item);
+        });
+      }
+
+      function refreshAnalytics() {
+        const records = meaningfulRecords();
+        buildStats(records);
+        renderCharts(records);
+        renderReport();
+        renderHistory(records);
+      }
+
+      function downloadBlob(filename, content, type) {
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = filename;
+        document.body.append(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportData() {
+        const payload = { app: "DISCIPLINA", version: 1, exportedAt: new Date().toISOString(), records: data.records };
+        downloadBlob(`disciplina-respaldo-${localDateKey(new Date())}.json`, JSON.stringify(payload, null, 2), "application/json");
+        showToast("Respaldo JSON descargado. Guárdalo en un lugar seguro.");
+      }
+
+      function importData(file) {
+        const reader = new FileReader();
+        reader.onerror = () => showToast("No se pudo leer el archivo seleccionado.", true);
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || typeof parsed !== "object" || !parsed.records || typeof parsed.records !== "object" || Array.isArray(parsed.records)) {
+              throw new Error("El archivo no contiene un historial DISCIPLINA válido.");
+            }
+            const incoming = {};
+            for (const [date, value] of Object.entries(parsed.records)) {
+              if (!validDateKey(date)) continue;
+              const record = cleanRecord(value);
+              if (record && recordHasContent(record)) incoming[date] = record;
+            }
+            const entries = Object.entries(incoming);
+            if (!entries.length) {
+              showToast("El archivo no contiene registros válidos para importar.", true);
+              return;
+            }
+            const replacementCount = entries.filter(([date]) => Boolean(data.records[date])).length;
+            const message = `Se importarán ${entries.length} registros. ${replacementCount ? `${replacementCount} fecha(s) ya existen y serán reemplazadas.` : "No se reemplazarán fechas existentes."}\n\nLa acción no se puede deshacer. ¿Continuar?`;
+            if (!window.confirm(message)) return;
+            const next = { ...data.records };
+            for (const [date, record] of entries) next[date] = record;
+            const previous = data;
+            data = { version: 1, records: next };
+            if (!writeData()) {
+              data = previous;
+              return;
+            }
+            renderDay();
+            refreshAnalytics();
+            showToast(`${entries.length} registros importados. Exporta un nuevo respaldo para conservar los cambios.`);
+          } catch (error) {
+            console.error("No se pudo importar el historial:", error);
+            showToast(error instanceof SyntaxError ? "El archivo no es un JSON válido." : error.message, true);
+          } finally {
+            $("#importFile").value = "";
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function downloadReport() {
+        const report = summarizeReport(meaningfulRecords(), $("#reportPeriod").value);
+        const paragraphs = report.paragraphs.map((text) => `<p>${escapeHTML(text)}</p>`).join("\n");
+        const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Informe DISCIPLINA — ${escapeHTML(report.label)}</title><style>body{max-width:760px;margin:50px auto;padding:0 24px;color:#202720;font:16px/1.7 system-ui,sans-serif}h1{font-size:26px}p{margin:16px 0}small{color:#667167}.print{padding:10px 14px;border:0;border-radius:8px;background:#dcebdd;color:#1f3823;font:inherit;cursor:pointer}@media print{.print{display:none}body{margin:0 auto}}</style></head><body><button class="print" onclick="window.print()">Imprimir o guardar como PDF</button><h1>DISCIPLINA</h1><h2>${escapeHTML(report.label)}</h2>${paragraphs}<p><small>Informe descriptivo generado localmente a partir de tus datos. No ofrece diagnósticos ni recomendaciones médicas.</small></p></body></html>`;
+        const filenameDate = $("#reportPeriod").value === "week" ? weekStart(selectedDate) : monthKey(selectedDate);
+        downloadBlob(`disciplina-informe-${filenameDate}.html`, html, "text/html;charset=utf-8");
+        showToast("Informe descargado. Ábrelo y elige «Imprimir o guardar como PDF» si quieres un PDF.");
+      }
+
+      function bindEvents() {
+        $("#datePicker").addEventListener("change", (event) => {
+          if (!validDateKey(event.currentTarget.value)) return;
+          selectedDate = event.currentTarget.value;
+          renderDay();
+          refreshAnalytics();
+        });
+        $("#reportPeriod").addEventListener("change", renderReport);
+        $("#historyFilter").addEventListener("change", () => renderHistory(meaningfulRecords()));
+        $("#exportData").addEventListener("click", exportData);
+        $("#importData").addEventListener("click", () => $("#importFile").click());
+        $("#importFile").addEventListener("change", (event) => {
+          const file = event.currentTarget.files && event.currentTarget.files[0];
+          if (file) importData(file);
+        });
+        $("#downloadReport").addEventListener("click", downloadReport);
+        $("#jumpHistory").addEventListener("click", () => $("#history").scrollIntoView({ behavior: "smooth" }));
+        $("#jumpBackup").addEventListener("click", () => $("#backup").scrollIntoView({ behavior: "smooth" }));
+        window.addEventListener("storage", (event) => {
+          if (event.key === STORAGE_KEY) {
+            data = loadData();
+            renderDay();
+            refreshAnalytics();
+            showToast("Los registros se actualizaron en otra pestaña de este navegador.");
+          }
+        });
+      }
+
+      buildInputs();
+      bindEvents();
+      renderDay();
+      refreshAnalytics();
+    })();
+  </script>
+</body>
+</html>

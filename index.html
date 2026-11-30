@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111412">
-  <title>DISCIPLINA — Mi progreso, día a día</title>
+  <title>DISCIPLINA Personal — Mi progreso, día a día</title>
   <style>
     :root {
       color-scheme: dark;
@@ -90,10 +90,11 @@
     .save-state { min-height: 18px; margin: 11px 1px 0; color: var(--muted); font-size: 11px; }
     .save-state.error { color: var(--red); }
     .section-break { margin-top: 46px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
     .stat-card { min-height: 98px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
     .stat-label { color: var(--muted); font-size: 11px; line-height: 1.35; }
     .stat-value { margin-top: 11px; font-size: 24px; font-weight: 630; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+    .stat-card:nth-child(3) .stat-value { font-size: 18px; }
     .stat-value small { color: var(--muted); font-size: 12px; font-weight: 450; letter-spacing: 0; }
     .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
     .compare-card { padding: 17px 19px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
@@ -113,6 +114,47 @@
     .chart .data-dot { fill: var(--green); stroke: var(--panel); stroke-width: 2; }
     .chart .data-bar { fill: #7db789; }
     .chart-empty { display: grid; min-height: 120px; place-items: center; color: var(--soft); font-size: 12px; text-align: center; }
+    .habit-empty { padding: 26px 20px; color: var(--muted); font-size: 13px; line-height: 1.65; text-align: center; }
+    .activity-name-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .activity-icon { flex: 0 0 auto; font-size: 16px; }
+    .activity-copy { min-width: 0; }
+    .activity-description { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .activity-actions { display: flex; align-items: center; gap: 3px; }
+    .activity-actions button { min-width: 31px; min-height: 31px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
+    .activity-actions button:hover { background: #303832; color: var(--text); }
+    .activity-actions button.danger:hover { background: #3a2825; color: var(--red); }
+    .habit-row { grid-template-columns: 24px minmax(0, 1fr) auto; }
+    .habit-index { display: none; }
+    .activity-row-copy { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .activity-row-copy .habit-name { min-width: 0; overflow-wrap: anywhere; }
+    .activity-row-copy .activity-description { overflow-wrap: anywhere; }
+    .activity-icon { width: 23px; text-align: center; }
+    .calendar-panel { padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+    .calendar-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+    .calendar-nav button { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 10px; background: transparent; cursor: pointer; }
+    .calendar-nav button:hover { background: var(--panel-raised); }
+    .calendar-month { font-size: 14px; font-weight: 620; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+    .calendar-weekday { padding: 5px 0; color: var(--muted); font-size: 10px; text-align: center; }
+    .calendar-day { position: relative; display: grid; min-height: 41px; place-items: center; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--text); font-size: 12px; cursor: pointer; }
+    .calendar-day:hover { background: var(--panel-raised); }
+    .calendar-day.outside { color: #606a61; }
+    .calendar-day.selected { border-color: #668f6d; background: var(--green-dim); }
+    .calendar-day.today::after { position: absolute; right: 6px; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--green); content: ""; }
+    .calendar-day.has-record::before { position: absolute; left: 6px; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: #829287; content: ""; }
+    .calendar-day.has-progress::before { background: var(--green-strong); }
+    dialog { width: min(460px, calc(100% - 28px)); max-height: min(90vh, 760px); padding: 0; overflow: auto; border: 1px solid #3b443c; border-radius: 18px; background: var(--panel); color: var(--text); box-shadow: 0 25px 80px #0009; }
+    dialog::backdrop { background: #080a08b8; backdrop-filter: blur(3px); }
+    .dialog-inner { padding: 22px; }
+    .dialog-inner h2 { margin: 0 0 5px; font-size: 18px; }
+    .dialog-hint { margin: 0 0 18px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .dialog-field { display: block; margin: 13px 0; color: #dce1dc; font-size: 12px; font-weight: 550; }
+    .dialog-field input, .dialog-field textarea, .dialog-field select { display: block; width: 100%; margin-top: 7px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 9px; background: #151916; color: var(--text); font: inherit; }
+    .dialog-field input { min-height: 40px; }
+    .dialog-field textarea { min-height: 72px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .activity-history-list { display: grid; gap: 7px; max-height: 50vh; overflow: auto; }
+    .activity-history-entry { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 12px; }
     .report-controls { display: flex; align-items: center; gap: 9px; }
     .report-controls select, .history-controls select { min-height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #151916; color: var(--text); }
     .report-copy { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
@@ -141,12 +183,13 @@
       .topbar { padding-top: 20px; }
       .today { padding-top: 25px; }
       .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .stat-card:last-child { grid-column: span 2; }
+      .calendar-day { min-height: 38px; }
       .charts-grid { grid-template-columns: 1fr; }
       .chart-panel.wide { grid-column: auto; }
       .backup-panel { align-items: flex-start; flex-direction: column; }
       .backup-actions { width: 100%; }
       .backup-actions .button { flex: 1; }
+      dialog .activity-history-entry { align-items: flex-start; flex-direction: column; }
     }
     @media (max-width: 480px) {
       .shell { width: calc(100% - 28px); }
@@ -160,8 +203,9 @@
       .progress-card { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 18px; }
       .progress-percent { font-size: 26px; }
       .progress-note { grid-column: 1 / -1; }
-      .habit-row { grid-template-columns: 23px minmax(0, 1fr); min-height: 55px; gap: 12px; padding: 0 14px; }
-      .habit-index { display: none; }
+      .habit-row { grid-template-columns: 23px minmax(0, 1fr); min-height: 58px; gap: 10px; padding: 7px 12px; }
+      .activity-actions { grid-column: 2; justify-content: flex-end; margin-top: -7px; }
+      .activity-actions button { min-width: 35px; min-height: 35px; }
       .reflection-card, .panel { padding: 17px; }
       .field-grid { grid-template-columns: 1fr; gap: 19px; }
       .field.full { grid-column: auto; }
@@ -174,6 +218,9 @@
       .report-controls select { flex: 1; }
       .history-item { align-items: flex-start; flex-direction: column; gap: 5px; }
       #reports > .section-heading { align-items: flex-start; flex-direction: column; }
+      #activitySectionHeading { align-items: flex-start; flex-direction: column; }
+      #activitySectionHeading .top-actions { width: 100%; justify-content: flex-end; }
+      #activitySectionHeading .top-actions button { min-height: 36px; padding: 0 10px; font-size: 11px; }
     }
     @media print {
       :root { color-scheme: light; }
@@ -212,32 +259,37 @@
       <div class="progress-card">
         <div>
           <div class="progress-top">
-            <div class="progress-count"><span id="completedCount">0</span>/17 <span>actividades completadas</span></div>
+            <div class="progress-count"><span id="completedCount">0</span>/<span id="totalCount">0</span> <span>actividades completadas</span></div>
             <div class="progress-percent" id="progressPercent">0%</div>
           </div>
           <div class="progress-track" role="progressbar" id="progressBar" aria-label="Progreso del día" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <div class="progress-fill" id="progressFill"></div>
           </div>
         </div>
-        <div class="progress-note" id="pendingCount">17 pendientes</div>
+        <div class="progress-note" id="pendingCount">Sin actividades todavía</div>
       </div>
     </section>
 
     <section class="section" aria-labelledby="habitsHeading">
-      <div class="section-heading">
+      <div class="section-heading" id="activitySectionHeading">
         <div>
           <h2 id="habitsHeading">Tu día</h2>
-          <p>Un registro personal, sin presión por llegar al 100%.</p>
+          <p>Tu lista personal, organizada en un solo lugar.</p>
+        </div>
+        <div class="top-actions">
+          <button class="button" id="manageActivities" type="button">Administrar</button>
+          <button class="button primary" id="addActivity" type="button">+ Agregar actividad</button>
         </div>
       </div>
-      <div class="list-card" id="habitList" aria-label="Lista diaria de 17 actividades"></div>
+      <div class="list-card" id="habitList" aria-label="Lista diaria de actividades"></div>
+      <div class="habit-empty" id="emptyActivities">Construye tu disciplina. Agrega las actividades que quieras trabajar día a día.</div>
       <p class="save-state" id="dailySaveState" role="status" aria-live="polite"></p>
     </section>
 
     <section class="section" aria-labelledby="feelingHeading">
       <div class="section-heading">
         <div>
-          <h2 id="feelingHeading">¿CÓMO ME SENTÍ HOY?</h2>
+          <h2 id="feelingHeading">¿Cómo estuvo mi día?</h2>
           <p>Observar cómo te sientes también es avanzar.</p>
         </div>
       </div>
@@ -274,10 +326,27 @@
       </div>
     </section>
 
+    <section class="section section-break" id="calendar" aria-labelledby="calendarHeading">
+      <div class="section-heading">
+        <div>
+          <h2 id="calendarHeading">Calendario</h2>
+          <p>Elige una fecha para consultar o actualizar ese día.</p>
+        </div>
+      </div>
+      <div class="calendar-panel">
+        <div class="calendar-nav">
+          <button type="button" id="previousMonth" aria-label="Mes anterior">‹</button>
+          <div class="calendar-month" id="calendarMonth"></div>
+          <button type="button" id="nextMonth" aria-label="Mes siguiente">›</button>
+        </div>
+        <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Calendario mensual"></div>
+      </div>
+    </section>
+
     <section class="section section-break" id="dashboard" aria-labelledby="dashboardHeading">
       <div class="section-heading">
         <div>
-          <h2 id="dashboardHeading">Tu progreso, en perspectiva</h2>
+          <h2 id="dashboardHeading">Mi progreso</h2>
           <p>Estadísticas calculadas únicamente con tus registros guardados.</p>
         </div>
       </div>
@@ -323,7 +392,7 @@
     <section class="section" id="reports" aria-labelledby="reportsHeading">
       <div class="section-heading">
         <div>
-          <h2 id="reportsHeading">Informes personales</h2>
+          <h2 id="reportsHeading">Análisis de progreso</h2>
           <p>Observaciones descriptivas y recomendaciones amables, sin diagnósticos.</p>
         </div>
         <div class="report-controls">
@@ -361,7 +430,7 @@
       <div class="backup-panel">
         <div>
           <strong>Almacenamiento local en este navegador</strong>
-          <p>Tus datos se guardan en este dispositivo y navegador; no se sincronizan entre dispositivos. Borrar los datos del navegador, cambiar de navegador o perder el dispositivo puede eliminarlos. Exporta respaldos periódicamente.</p>
+          <p>Las actividades, configuraciones y registros se guardan en este dispositivo y navegador; no se sincronizan entre dispositivos. Borrar los datos del navegador, cambiar de navegador o perder el dispositivo puede eliminarlos. Exporta respaldos periódicamente.</p>
         </div>
         <div class="backup-actions">
           <button class="button" id="exportData" type="button">Exportar JSON</button>
@@ -373,36 +442,53 @@
 
     <footer class="footer"><strong>DISCIPLINA: un día a la vez.</strong><br>El progreso sostenible también incluye descanso y días difíciles.</footer>
   </main>
+  <dialog id="activityDialog" aria-labelledby="activityDialogTitle">
+    <form class="dialog-inner" id="activityForm">
+      <h2 id="activityDialogTitle">Agregar actividad</h2>
+      <p class="dialog-hint">Define una actividad a tu manera. Los campos opcionales se pueden dejar vacíos. Las actividades nuevas empiezan hoy y no modifican tus días anteriores.</p>
+      <label class="dialog-field" for="activityName">Nombre <input id="activityName" maxlength="100" required autocomplete="off"></label>
+      <label class="dialog-field" for="activityDescription">Descripción opcional <textarea id="activityDescription" maxlength="500"></textarea></label>
+      <label class="dialog-field" for="activityIcon">Icono opcional <input id="activityIcon" maxlength="8" placeholder="Emoji o símbolo"></label>
+      <label class="dialog-field" for="activityGoal">Meta o frecuencia opcional <input id="activityGoal" maxlength="100" placeholder="Por ejemplo: 20 minutos, 3 veces por semana"></label>
+      <p class="save-state" id="activityFormError" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="button" type="button" id="cancelActivity">Cancelar</button>
+        <button class="button primary" type="submit">Guardar actividad</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="activityHistoryDialog" aria-labelledby="activityHistoryTitle">
+    <div class="dialog-inner">
+      <h2 id="activityHistoryTitle">Historial de actividad</h2>
+      <p class="dialog-hint" id="activityHistorySubtitle"></p>
+      <div class="activity-history-list" id="activityHistoryList"></div>
+      <div class="dialog-actions"><button class="button" type="button" id="closeActivityHistory">Cerrar</button></div>
+    </div>
+  </dialog>
+  <dialog id="activityManagerDialog" aria-labelledby="activityManagerTitle">
+    <div class="dialog-inner">
+      <h2 id="activityManagerTitle">Administrar actividades</h2>
+      <p class="dialog-hint">Ordena, edita o pausa tus actividades. Al pausar o eliminar se conserva su historial.</p>
+      <div class="activity-history-list" id="activityManagerList"></div>
+      <div class="dialog-actions">
+        <button class="button" type="button" id="closeActivityManager">Cerrar</button>
+        <button class="button primary" type="button" id="addActivityFromManager">+ Agregar</button>
+      </div>
+    </div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     (() => {
       "use strict";
 
-      const STORAGE_KEY = "disciplina-logbook-v1";
-      const ACTIVITIES = [
-        "Aire libre.",
-        "Ejercicio físico linfático.",
-        "Leer 10 páginas.",
-        "Comer bien 3 veces al día.",
-        "Proteína y creatina (según indicación de mi nutriólogo).",
-        "Gym u OrangeTheory.",
-        "Sauna.",
-        "Meditación.",
-        "Ordenar departamento.",
-        "Aguante sexual.",
-        "Medicamentos en orden.",
-        "Regular tiempo de pantalla.",
-        "Dormir 7+ horas.",
-        "Skin Care.",
-        "Hidratación de agua: 2.8 litros.",
-        "Ejercicios de flexibilidad.",
-        "Computación."
-      ];
+      const STORAGE_KEY = "disciplina-personal-logbook-v1";
       const MOODS = ["Excelente", "Bien", "Normal", "Triste", "Ansioso", "Desmotivado", "Estresado"];
       const $ = (selector) => document.querySelector(selector);
       let data = loadData();
       let selectedDate = localDateKey(new Date());
+      let calendarDate = new Date(`${selectedDate}T12:00:00`);
+      let editingActivityId = null;
       let toastTimer;
 
       function localDateKey(date) {
@@ -419,15 +505,16 @@
       }
 
       function emptyRecord() {
-        return { activities: Array(ACTIVITIES.length).fill(false), mood: "", energy: null, stress: null, wellDone: "", improve: "", reflection: "", updatedAt: "" };
+        return { activities: {}, touched: false, mood: "", energy: null, stress: null, wellDone: "", improve: "", reflection: "", updatedAt: "" };
       }
 
       function cleanRecord(value) {
         if (!value || typeof value !== "object" || Array.isArray(value)) return null;
         const record = emptyRecord();
-        if (Array.isArray(value.activities)) {
-          record.activities = Array.from({ length: ACTIVITIES.length }, (_, i) => value.activities[i] === true);
+        if (value.activities && typeof value.activities === "object" && !Array.isArray(value.activities)) {
+          record.activities = Object.fromEntries(Object.entries(value.activities).filter(([id, checked]) => typeof id === "string" && checked === true));
         }
+        record.touched = value.touched === true;
         record.mood = MOODS.includes(value.mood) ? value.mood : "";
         for (const key of ["energy", "stress"]) {
           record[key] = Number.isInteger(value[key]) && value[key] >= 1 && value[key] <= 10 ? value[key] : null;
@@ -442,11 +529,29 @@
       function loadData() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return { version: 1, records: {} };
+          if (!raw) return { version: 2, activities: [], records: {} };
           const parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== "object" || !parsed.records || typeof parsed.records !== "object" || Array.isArray(parsed.records)) {
+          if (!parsed || typeof parsed !== "object" || parsed.version !== 2 ||
+              !Array.isArray(parsed.activities) || !parsed.records || typeof parsed.records !== "object" || Array.isArray(parsed.records)) {
             throw new Error("El formato guardado no es válido.");
           }
+          const ids = new Set();
+          const activities = parsed.activities.filter((item) => {
+            if (!item || typeof item !== "object" || typeof item.id !== "string" || !item.id || ids.has(item.id) ||
+                typeof item.name !== "string" || !item.name.trim() || !Array.isArray(item.periods)) return false;
+            ids.add(item.id);
+            return true;
+          }).map((item) => ({
+            id: item.id,
+            name: item.name.trim().slice(0, 100),
+            description: typeof item.description === "string" ? item.description.slice(0, 500) : "",
+            icon: typeof item.icon === "string" ? item.icon.slice(0, 8) : "",
+            goal: typeof item.goal === "string" ? item.goal.slice(0, 100) : "",
+            deletedOn: validDateKey(item.deletedOn) ? item.deletedOn : null,
+            periods: item.periods.filter((period) => period && validDateKey(period.from) && (!period.to || validDateKey(period.to)))
+              .map((period) => ({ from: period.from, to: period.to || null })),
+            createdAt: validDateKey(item.createdAt) ? item.createdAt : localDateKey(new Date())
+          }));
           const records = {};
           for (const [date, record] of Object.entries(parsed.records)) {
             if (validDateKey(date)) {
@@ -454,11 +559,11 @@
               if (clean) records[date] = clean;
             }
           }
-          return { version: 1, records };
+          return { version: 2, activities, records };
         } catch (error) {
           console.error("No se pudieron recuperar los datos de DISCIPLINA:", error);
           setTimeout(() => showToast("No se pudieron leer algunos datos guardados. Exporta un respaldo si aún puedes acceder a ellos.", true), 0);
-          return { version: 1, records: {} };
+          return { version: 2, activities: [], records: {} };
         }
       }
 
@@ -487,8 +592,14 @@
       }
 
       function recordHasContent(record) {
-        return record.activities.some(Boolean) || Boolean(record.mood) || record.energy !== null || record.stress !== null ||
+        return record.touched || Object.values(record.activities).some(Boolean) || Boolean(record.mood) || record.energy !== null || record.stress !== null ||
           Boolean(record.wellDone.trim() || record.improve.trim() || record.reflection.trim());
+      }
+
+      function activeActivitiesAt(date) {
+        return data.activities.filter((activity) => activity.periods.some((period) =>
+          date >= period.from && (!period.to || date <= period.to)
+        ));
       }
 
       function ensureRecord() {
@@ -516,23 +627,6 @@
       }
 
       function buildInputs() {
-        const list = $("#habitList");
-        list.replaceChildren();
-        ACTIVITIES.forEach((name, index) => {
-          const label = document.createElement("label");
-          label.className = "habit-row";
-          label.innerHTML = `<input class="habit-check" type="checkbox" aria-label="${escapeHTML(name)}"><span class="habit-name">${escapeHTML(name)}</span><span class="habit-index">${String(index + 1).padStart(2, "0")}</span>`;
-          const checkbox = label.querySelector("input");
-          checkbox.addEventListener("change", () => {
-            const record = ensureRecord();
-            record.activities[index] = checkbox.checked;
-            label.classList.toggle("is-done", checkbox.checked);
-            saveAndRefresh();
-            renderProgress(record);
-          });
-          list.append(label);
-        });
-
         const moodOptions = $("#moodOptions");
         MOODS.forEach((mood) => {
           const label = document.createElement("label");
@@ -570,6 +664,271 @@
             saveAndRefresh();
           });
         }
+
+        $("#addActivity").addEventListener("click", () => openActivityDialog());
+        $("#manageActivities").addEventListener("click", () => {
+          renderActivityManager();
+          $("#activityManagerDialog").showModal();
+        });
+        $("#closeActivityManager").addEventListener("click", () => $("#activityManagerDialog").close());
+        $("#addActivityFromManager").addEventListener("click", () => openActivityDialog());
+        $("#activityForm").addEventListener("submit", saveActivity);
+        $("#cancelActivity").addEventListener("click", () => $("#activityDialog").close());
+        $("#closeActivityHistory").addEventListener("click", () => $("#activityHistoryDialog").close());
+        $("#previousMonth").addEventListener("click", () => moveCalendarMonth(-1));
+        $("#nextMonth").addEventListener("click", () => moveCalendarMonth(1));
+        renderActivities();
+      }
+
+      function isCurrentlyEnabled(activity) {
+        return activity.periods.some((period) => !period.to);
+      }
+
+      function setActivityAvailability(activity, shouldBeActive) {
+        const today = localDateKey(new Date());
+        if (shouldBeActive) {
+          if (!isCurrentlyEnabled(activity)) activity.periods.push({ from: today, to: null });
+        } else {
+          const period = activity.periods.find((item) => !item.to);
+          if (period) period.to = today;
+        }
+        saveConfiguration();
+      }
+
+      function saveConfiguration() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          $("#dailySaveState").textContent = "Guardado en este dispositivo.";
+          $("#dailySaveState").classList.remove("error");
+          renderDay();
+          refreshAnalytics();
+          return true;
+        } catch (error) {
+          console.error("No se pudo guardar la configuración de actividades:", error);
+          $("#dailySaveState").textContent = "No se pudo guardar. Exporta un respaldo si es posible.";
+          $("#dailySaveState").classList.add("error");
+          showToast("No se pudo guardar esta actividad. Revisa el almacenamiento disponible.", true);
+          return false;
+        }
+      }
+
+      function renderActivities() {
+        const list = $("#habitList");
+        const activities = activeActivitiesAt(selectedDate);
+        list.replaceChildren();
+        $("#emptyActivities").hidden = activities.length > 0;
+        list.hidden = activities.length === 0;
+        activities.forEach((activity) => {
+          const label = document.createElement("div");
+          label.className = "habit-row";
+          const checked = recordFor(selectedDate).activities[activity.id] === true;
+          if (checked) label.classList.add("is-done");
+          const checkbox = document.createElement("input");
+          checkbox.className = "habit-check";
+          checkbox.type = "checkbox";
+          checkbox.checked = checked;
+          checkbox.disabled = Boolean(activity.deletedOn && selectedDate >= activity.deletedOn);
+          checkbox.setAttribute("aria-label", activity.name);
+          checkbox.addEventListener("change", () => {
+            const record = ensureRecord();
+            record.activities[activity.id] = checkbox.checked;
+            record.touched = true;
+            label.classList.toggle("is-done", checkbox.checked);
+            saveAndRefresh();
+            renderProgress(record);
+          });
+
+          const copy = document.createElement("div");
+          copy.className = "activity-row-copy";
+          if (activity.icon) {
+            const icon = document.createElement("span");
+            icon.className = "activity-icon";
+            icon.setAttribute("aria-hidden", "true");
+            icon.textContent = activity.icon;
+            copy.append(icon);
+          }
+          const text = document.createElement("div");
+          text.className = "activity-copy";
+          const name = document.createElement("span");
+          name.className = "habit-name";
+          name.textContent = activity.name;
+          text.append(name);
+          const details = [activity.description, activity.goal].filter(Boolean).join(" · ");
+          if (details) {
+            const description = document.createElement("span");
+            description.className = "activity-description";
+            description.textContent = details;
+            text.append(description);
+          }
+          copy.append(text);
+
+          const actions = document.createElement("div");
+          actions.className = "activity-actions";
+          const enabled = isCurrentlyEnabled(activity);
+          if (activity.deletedOn && selectedDate >= activity.deletedOn) {
+            actions.append(actionButton("◷", `Ver historial de ${activity.name}`, () => showActivityHistory(activity.id)));
+          } else {
+            actions.append(
+              actionButton("↕", "Subir o bajar actividad", () => moveActivity(activity.id, 1)),
+              actionButton("✎", `Editar ${activity.name}`, () => openActivityDialog(activity.id)),
+              actionButton("◷", `Ver historial de ${activity.name}`, () => showActivityHistory(activity.id)),
+              actionButton(enabled ? "Ⅱ" : "▶", `${enabled ? "Pausar" : "Reactivar"} ${activity.name}`, () => {
+                setActivityAvailability(activity, !enabled);
+                showToast(enabled ? "Actividad pausada; su historial se conserva." : "Actividad reactivada.");
+              }),
+              actionButton("×", `Eliminar ${activity.name}`, () => deleteActivity(activity.id), true)
+            );
+          }
+          label.append(checkbox, copy, actions);
+          list.append(label);
+        });
+      }
+
+      function actionButton(text, label, action, danger = false) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = text;
+        button.setAttribute("aria-label", label);
+        button.title = label;
+        if (danger) button.classList.add("danger");
+        button.addEventListener("click", action);
+        return button;
+      }
+
+      function renderActivityManager() {
+        const list = $("#activityManagerList");
+        list.replaceChildren();
+        if (!data.activities.length) {
+          const empty = document.createElement("p");
+          empty.className = "dialog-hint";
+          empty.textContent = "Todavía no has creado actividades.";
+          list.append(empty);
+          return;
+        }
+        data.activities.forEach((activity, index) => {
+          const row = document.createElement("div");
+          row.className = "activity-history-entry";
+          const label = document.createElement("span");
+          const active = isCurrentlyEnabled(activity);
+          const deleted = Boolean(activity.deletedOn);
+          label.textContent = `${activity.icon ? `${activity.icon} ` : ""}${activity.name}${active ? "" : " · pausada"}`;
+          if (deleted) label.textContent = `${activity.icon ? `${activity.icon} ` : ""}${activity.name} · eliminada`;
+          row.append(label);
+          const actions = document.createElement("div");
+          actions.className = "activity-actions";
+          if (!deleted) actions.append(
+            actionButton("↑", "Subir", () => moveActivity(activity.id, -1)),
+            actionButton("↓", "Bajar", () => moveActivity(activity.id, 1)),
+            actionButton("✎", `Editar ${activity.name}`, () => openActivityDialog(activity.id))
+          );
+          actions.append(actionButton("◷", `Ver historial de ${activity.name}`, () => showActivityHistory(activity.id)));
+          if (!deleted) actions.append(
+            actionButton(active ? "Ⅱ" : "▶", active ? "Pausar actividad" : "Reactivar actividad", () => {
+              setActivityAvailability(activity, !active);
+              renderActivityManager();
+            })
+          );
+          if (!deleted) actions.append(actionButton("×", `Eliminar ${activity.name}`, () => deleteActivity(activity.id), true));
+          row.append(actions);
+          list.append(row);
+        });
+      }
+
+      function moveActivity(id, direction) {
+        const index = data.activities.findIndex((activity) => activity.id === id);
+        const target = index + direction;
+        if (index < 0 || target < 0 || target >= data.activities.length) return;
+        [data.activities[index], data.activities[target]] = [data.activities[target], data.activities[index]];
+        saveConfiguration();
+        if ($("#activityManagerDialog").open) renderActivityManager();
+      }
+
+      function openActivityDialog(id = null) {
+        editingActivityId = id;
+        const activity = id ? data.activities.find((item) => item.id === id) : null;
+        $("#activityDialogTitle").textContent = activity ? "Editar actividad" : "Agregar actividad";
+        $("#activityName").value = activity?.name || "";
+        $("#activityDescription").value = activity?.description || "";
+        $("#activityIcon").value = activity?.icon || "";
+        $("#activityGoal").value = activity?.goal || "";
+        $("#activityFormError").textContent = "";
+        $("#activityDialog").showModal();
+        $("#activityName").focus();
+      }
+
+      function saveActivity(event) {
+        event.preventDefault();
+        const name = $("#activityName").value.trim();
+        if (!name) {
+          $("#activityFormError").textContent = "Escribe un nombre para la actividad.";
+          return;
+        }
+        const details = {
+          name: name.slice(0, 100),
+          description: $("#activityDescription").value.trim().slice(0, 500),
+          icon: $("#activityIcon").value.trim().slice(0, 8),
+          goal: $("#activityGoal").value.trim().slice(0, 100)
+        };
+        if (editingActivityId) {
+          const activity = data.activities.find((item) => item.id === editingActivityId);
+          if (!activity) return;
+          Object.assign(activity, details);
+        } else {
+          const today = localDateKey(new Date());
+          data.activities.push({
+            id: crypto.randomUUID ? crypto.randomUUID() : `activity-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+            ...details,
+            createdAt: today,
+            periods: [{ from: today, to: null }]
+          });
+        }
+        $("#activityDialog").close();
+        if (saveConfiguration()) showToast(editingActivityId ? "Actividad actualizada." : "Actividad agregada.");
+        editingActivityId = null;
+      }
+
+      function deleteActivity(id) {
+        const activity = data.activities.find((item) => item.id === id);
+        if (!activity || activity.deletedOn || !window.confirm(`¿Eliminar “${activity.name}” de tu lista? Sus registros anteriores se conservarán.`)) return;
+        const period = activity.periods.find((item) => !item.to);
+        if (period) period.to = localDateKey(new Date());
+        activity.deletedOn = localDateKey(new Date());
+        saveConfiguration();
+        if ($("#activityManagerDialog").open) renderActivityManager();
+        showToast("Actividad eliminada; su historial se conserva.");
+      }
+
+      function showActivityHistory(id) {
+        const activity = data.activities.find((item) => item.id === id);
+        if (!activity) return;
+        const entries = Object.entries(data.records)
+          .filter(([date, record]) => recordHasContent(record) && activeActivitiesAt(date).some((item) => item.id === id))
+          .sort(([a], [b]) => b.localeCompare(a));
+        $("#activityHistoryTitle").textContent = activity.name;
+        $("#activityHistorySubtitle").textContent = "Fechas en que esta actividad formó parte de tu lista.";
+        const list = $("#activityHistoryList");
+        list.replaceChildren();
+        if (!entries.length) {
+          const empty = document.createElement("p");
+          empty.className = "dialog-hint";
+          empty.textContent = "Aún no hay registros para esta actividad.";
+          list.append(empty);
+        } else entries.forEach(([date, record]) => {
+          const row = document.createElement("div");
+          row.className = "activity-history-entry";
+          row.innerHTML = `<span>${escapeHTML(formatDate(date))}</span><strong>${record.activities[id] ? "Completada" : "Pendiente"}</strong>`;
+          row.addEventListener("click", () => {
+            selectedDate = date;
+            renderDay();
+            refreshAnalytics();
+            $("#activityHistoryDialog").close();
+            $("#activityManagerDialog").close();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          row.style.cursor = "pointer";
+          list.append(row);
+        });
+        $("#activityHistoryDialog").showModal();
       }
 
       function escapeHTML(text) {
@@ -579,11 +938,13 @@
       }
 
       function renderProgress(record) {
-        const complete = record.activities.filter(Boolean).length;
-        const pending = ACTIVITIES.length - complete;
-        const percent = Math.round((complete / ACTIVITIES.length) * 100);
+        const total = activeActivitiesAt(selectedDate).length;
+        const complete = activeActivitiesAt(selectedDate).filter((activity) => record.activities[activity.id] === true).length;
+        const pending = total - complete;
+        const percent = total ? Math.round((complete / total) * 100) : 0;
         $("#completedCount").textContent = complete;
-        $("#pendingCount").textContent = `${pending} ${pending === 1 ? "pendiente" : "pendientes"}`;
+        $("#totalCount").textContent = total;
+        $("#pendingCount").textContent = total ? `${pending} ${pending === 1 ? "pendiente" : "pendientes"}` : "Sin actividades todavía";
         $("#progressPercent").textContent = `${percent}%`;
         $("#progressFill").style.width = `${percent}%`;
         $("#progressBar").setAttribute("aria-valuenow", String(percent));
@@ -592,11 +953,7 @@
       function renderDay(record = recordFor()) {
         $("#datePicker").value = selectedDate;
         $("#dateHeading").textContent = formatDate(selectedDate);
-        const checks = $("#habitList").querySelectorAll(".habit-check");
-        checks.forEach((checkbox, index) => {
-          checkbox.checked = record.activities[index] === true;
-          checkbox.closest(".habit-row").classList.toggle("is-done", checkbox.checked);
-        });
+        renderActivities();
         for (const moodInput of document.querySelectorAll('input[name="mood"]')) moodInput.checked = moodInput.value === record.mood;
         for (const field of ["energy", "stress"]) {
           document.querySelectorAll(`#${field}Scale button`).forEach((button) => {
@@ -615,8 +972,11 @@
           .sort(([a], [b]) => a.localeCompare(b));
       }
 
-      function percentFor(record) {
-        return Math.round((record.activities.filter(Boolean).length / ACTIVITIES.length) * 100);
+      function percentFor(record, date = selectedDate) {
+        const applicable = activeActivitiesAt(date);
+        if (!applicable.length) return null;
+        const complete = applicable.filter((activity) => record.activities[activity.id] === true).length;
+        return Math.round((complete / applicable.length) * 100);
       }
 
       function dateShift(key, days) {
@@ -648,24 +1008,33 @@
       }
 
       function buildStats(records) {
-        const percentages = records.map(([, record]) => percentFor(record));
-        const totalActivities = records.reduce((sum, [, record]) => sum + record.activities.filter(Boolean).length, 0);
-        let streak = 0;
-        if (records.length) {
-          const dateSet = new Set(records.map(([date]) => date));
-          let cursor = localDateKey(new Date());
-          if (!dateSet.has(cursor)) cursor = dateShift(cursor, -1);
-          while (dateSet.has(cursor)) {
-            streak += 1;
-            cursor = dateShift(cursor, -1);
-          }
+        const percentages = records.map(([date, record]) => percentFor(record, date));
+        const totalActivities = records.reduce((sum, [, record]) => sum + Object.values(record.activities).filter(Boolean).length, 0);
+        const dateSet = new Set(records.map(([date]) => date));
+        let streak = 0, longestStreak = 0, runningStreak = 0, priorDate = null;
+        const sortedDates = [...dateSet].sort();
+        for (const date of sortedDates) {
+          runningStreak = priorDate && dateShift(priorDate, 1) === date ? runningStreak + 1 : 1;
+          longestStreak = Math.max(longestStreak, runningStreak);
+          priorDate = date;
         }
+        let cursor = localDateKey(new Date());
+        if (!dateSet.has(cursor)) cursor = dateShift(cursor, -1);
+        while (dateSet.has(cursor)) {
+          streak += 1;
+          cursor = dateShift(cursor, -1);
+        }
+        const bestIndex = percentages.reduce((best, value, index) =>
+          value !== null && (best < 0 || value > percentages[best]) ? index : best, -1);
+        const bestDay = bestIndex < 0 ? "—" : `${percentages[bestIndex]}% · ${formatDate(records[bestIndex][0], { day: "numeric", month: "short" })}`;
         const stats = [
           ["Días registrados", String(records.length), ""],
-          ["Promedio completado", formatAverage(average(percentages)), ""],
-          ["Mejor cumplimiento", formatAverage(percentages.length ? Math.max(...percentages) : null), ""],
-          ["Días consecutivos", String(streak), ""],
-          ["Actividades completadas", String(totalActivities), "en total"]
+          ["Promedio de cumplimiento", formatAverage(average(percentages)), ""],
+          ["Mejor día", bestDay, ""],
+          ["Racha actual", String(streak), "días"],
+          ["Mayor racha", String(longestStreak), "días"],
+          ["Actividades creadas", String(data.activities.length), ""],
+          ["Completadas históricamente", String(totalActivities), ""]
         ];
         $("#statsGrid").replaceChildren(...stats.map(([label, value, note]) => {
           const card = document.createElement("div");
@@ -685,8 +1054,8 @@
         const previousMonth = monthKey(localDateKey(previousMonthDate));
         const lastMonth = records.filter(([date]) => monthKey(date) === previousMonth);
         const comparisons = [
-          ["Esta semana", "Semana anterior", average(thisWeek.map(([, r]) => percentFor(r))), average(lastWeek.map(([, r]) => percentFor(r)))],
-          ["Este mes", "Mes anterior", average(thisMonth.map(([, r]) => percentFor(r))), average(lastMonth.map(([, r]) => percentFor(r)))]
+          ["Esta semana", "Semana anterior", average(thisWeek.map(([date, r]) => percentFor(r, date))), average(lastWeek.map(([date, r]) => percentFor(r, date)))],
+          ["Este mes", "Mes anterior", average(thisMonth.map(([date, r]) => percentFor(r, date))), average(lastMonth.map(([date, r]) => percentFor(r, date)))]
         ];
         $("#compareGrid").replaceChildren(...comparisons.map(([currentLabel, previousLabel, current, previous]) => {
           const delta = current === null || previous === null ? "Sin datos suficientes para comparar" : `${current - previous > 0 ? "+" : ""}${Math.round(current - previous)} puntos frente al periodo anterior`;
@@ -759,21 +1128,23 @@
       }
 
       function renderActivityChart(container, records) {
-        if (!records.length) return emptyChart(container);
-        const height = ACTIVITIES.length * 27 + 16;
+        if (!data.activities.length || !records.length) return emptyChart(container);
+        const height = data.activities.length * 31 + 16;
         let svg = svgStart(height, "Frecuencia de cumplimiento por actividad");
-        ACTIVITIES.forEach((name, index) => {
-          const count = records.reduce((total, [, record]) => total + (record.activities[index] ? 1 : 0), 0);
-          const percent = (count / records.length) * 100;
-          const y = index * 27 + 9;
-          svg += `<text class="axis-label" x="0" y="${y + 13}">${escapeHTML(name)}</text><rect x="370" y="${y}" width="264" height="16" rx="8" fill="#303731"/><rect class="data-bar" x="370" y="${y}" width="${264 * percent / 100}" height="16" rx="8"><title>${escapeHTML(name)}: ${Math.round(percent)}% (${count}/${records.length} días registrados)</title></rect><text class="axis-label" x="645" y="${y + 13}">${Math.round(percent)}%</text>`;
+        data.activities.forEach((activity, index) => {
+          const eligible = records.filter(([date]) => activeActivitiesAt(date).some((item) => item.id === activity.id));
+          const count = eligible.reduce((total, [, record]) => total + (record.activities[activity.id] === true ? 1 : 0), 0);
+          const percent = eligible.length ? Math.round((count / eligible.length) * 100) : 0;
+          const y = index * 31 + 9;
+          const title = `${activity.name}: ${eligible.length ? `${percent}% (${count}/${eligible.length} días)` : "sin días registrados mientras estaba activa"}`;
+          svg += `<text class="axis-label" x="0" y="${y + 13}">${escapeHTML(activity.name)}</text><rect x="370" y="${y}" width="264" height="16" rx="8" fill="#303731"/><rect class="data-bar" x="370" y="${y}" width="${264 * percent / 100}" height="16" rx="8"><title>${escapeHTML(title)}</title></rect><text class="axis-label" x="645" y="${y + 13}">${eligible.length ? `${percent}%` : "—"}</text>`;
         });
         container.innerHTML = `${svg}</svg>`;
       }
 
       function renderCharts(records) {
         const lastThirty = records.slice(-30);
-        renderLineChart($("#dailyChart"), lastThirty.map(([date, record]) => ({ label: formatDate(date, { day: "numeric", month: "short" }), short: date.slice(8), value: percentFor(record) })), "Porcentaje diario de actividades completadas");
+        renderLineChart($("#dailyChart"), lastThirty.map(([date, record]) => ({ label: formatDate(date, { day: "numeric", month: "short" }), short: date.slice(8), value: percentFor(record, date) })), "Porcentaje diario de actividades completadas");
 
         const currentWeek = new Date(`${selectedDate}T12:00:00`);
         const weeklyEntries = [];
@@ -783,7 +1154,7 @@
           const start = weekStart(localDateKey(date));
           const end = dateShift(start, 6);
           const group = recordsInRange(records, start, end);
-          weeklyEntries.push({ label: `Semana del ${formatDate(start, { day: "numeric", month: "short" })}`, short: formatDate(start, { day: "numeric", month: "short" }), value: group.length ? average(group.map(([, r]) => percentFor(r))) : null });
+          weeklyEntries.push({ label: `Semana del ${formatDate(start, { day: "numeric", month: "short" })}`, short: formatDate(start, { day: "numeric", month: "short" }), value: group.length ? average(group.map(([day, r]) => percentFor(r, day))) : null });
         }
         renderLineChart($("#weeklyChart"), weeklyEntries, "Evolución semanal del cumplimiento");
 
@@ -793,7 +1164,7 @@
           const date = new Date(monthDate.getFullYear(), monthDate.getMonth() + offset, 1, 12);
           const key = localDateKey(date).slice(0, 7);
           const group = records.filter(([recordDate]) => monthKey(recordDate) === key);
-          monthlyEntries.push({ label: new Intl.DateTimeFormat("es-MX", { month: "long", year: "numeric" }).format(date), short: new Intl.DateTimeFormat("es-MX", { month: "short" }).format(date), value: group.length ? average(group.map(([, r]) => percentFor(r))) : null });
+          monthlyEntries.push({ label: new Intl.DateTimeFormat("es-MX", { month: "long", year: "numeric" }).format(date), short: new Intl.DateTimeFormat("es-MX", { month: "short" }).format(date), value: group.length ? average(group.map(([day, r]) => percentFor(r, day))) : null });
         }
         renderLineChart($("#monthlyChart"), monthlyEntries, "Evolución mensual del cumplimiento");
 
@@ -837,14 +1208,19 @@
           return { label, selected, paragraphs: ["Aún no hay registros en este periodo. Cuando quieras, puedes empezar con una nota o una actividad; no hay una meta que tengas que alcanzar."] };
         }
 
-        const activityCounts = ACTIVITIES.map((name, index) => ({
-          name,
-          count: selected.reduce((total, [, record]) => total + (record.activities[index] ? 1 : 0), 0)
-        }));
-        const ranked = [...activityCounts].sort((a, b) => b.count - a.count);
+        const activityCounts = data.activities.map((activity) => {
+          const eligible = selected.filter(([date]) => activeActivitiesAt(date).some((item) => item.id === activity.id));
+          return {
+            id: activity.id,
+            name: activity.name,
+            count: eligible.reduce((total, [, record]) => total + (record.activities[activity.id] === true ? 1 : 0), 0),
+            total: eligible.length
+          };
+        }).filter((item) => item.total > 0);
+        const ranked = [...activityCounts].sort((a, b) => (b.count / b.total) - (a.count / a.total));
         const top = ranked.filter((item) => item.count > 0).slice(0, 3);
-        const low = [...activityCounts].filter((item) => item.count < selected.length).sort((a, b) => a.count - b.count).slice(0, 2);
-        const completion = average(selected.map(([, record]) => percentFor(record)));
+        const low = [...activityCounts].filter((item) => item.count < item.total).sort((a, b) => (a.count / a.total) - (b.count / b.total)).slice(0, 2);
+        const completion = average(selected.map(([date, record]) => percentFor(record, date)));
         const energies = selected.map(([, r]) => r.energy).filter(Number.isFinite);
         const stresses = selected.map(([, r]) => r.stress).filter(Number.isFinite);
         const moods = selected.filter(([, r]) => r.mood).map(([, r]) => r.mood);
@@ -852,7 +1228,7 @@
         for (const [date, record] of selected) {
           const weekday = formatDate(date, { weekday: "long" });
           const item = weekdayCounts.get(weekday) || [];
-          item.push(percentFor(record));
+          item.push(percentFor(record, date));
           weekdayCounts.set(weekday, item);
         }
         const bestDay = [...weekdayCounts.entries()].map(([day, values]) => [day, average(values)]).sort((a, b) => b[1] - a[1])[0];
@@ -860,10 +1236,12 @@
           `En ${selected.length} ${selected.length === 1 ? "día registrado" : "días registrados"}, completaste en promedio el ${Math.round(completion)}% de tus actividades. Cada registro es información, no una calificación.`
         ];
         paragraphs.push(top.length
-          ? `Tus hábitos más constantes fueron ${top.map((item) => `${item.name.replace(/\.$/, "")} (${item.count}/${selected.length})`).join(", ")}.`
-          : "Aún no hay actividades completadas en este periodo. Registrar cómo fue el día también cuenta como observar tu proceso.");
+          ? `Tus actividades más constantes fueron ${top.map((item) => `${item.name} (${item.count}/${item.total} días disponibles)`).join(", ")}.`
+          : data.activities.length
+            ? "Aún no hay actividades completadas en este periodo. Registrar cómo fue el día también cuenta como observar tu proceso."
+            : "Todavía no has creado actividades; puedes armar una lista que tenga sentido para ti.");
         if (low.length) paragraphs.push(`Si te resulta útil, podrías elegir un paso pequeño para ${low.map((item) => item.name.replace(/\.$/, "")).join(" y ")}; no hace falta intentar cambiar todo a la vez.`);
-        if (bestDay && weekdayCounts.size > 1) paragraphs.push(`Entre los días con registros, ${bestDay[0]} tuvo el promedio más alto (${Math.round(bestDay[1])}%). Es una observación del periodo, no una expectativa.`);
+        if (bestDay && bestDay[1] !== null && weekdayCounts.size > 1) paragraphs.push(`Entre los días con registros, ${bestDay[0]} tuvo el promedio más alto (${Math.round(bestDay[1])}%). Es una observación del periodo, no una expectativa.`);
         paragraphs.push(energies.length
           ? `Tu energía promedio fue ${average(energies).toFixed(1)}/10, a partir de ${energies.length} ${energies.length === 1 ? "respuesta" : "respuestas"}.`
           : "No registraste niveles de energía durante este periodo.");
@@ -890,8 +1268,14 @@
           const lowEnergy = selected.filter(([, r]) => r.energy !== null && r.energy <= 4);
           const topHabit = top[0];
           if (highEnergy.length >= 2 && lowEnergy.length >= 2) {
-            const highRate = average(highEnergy.map(([, r]) => r.activities[ACTIVITIES.indexOf(topHabit.name)] ? 100 : 0));
-            const lowRate = average(lowEnergy.map(([, r]) => r.activities[ACTIVITIES.indexOf(topHabit.name)] ? 100 : 0));
+            const highEligible = highEnergy.filter(([date]) => activeActivitiesAt(date).some((activity) => activity.id === topHabit.id));
+            const lowEligible = lowEnergy.filter(([date]) => activeActivitiesAt(date).some((activity) => activity.id === topHabit.id));
+            const highRate = average(highEligible.map(([, r]) => r.activities[topHabit.id] ? 100 : 0));
+            const lowRate = average(lowEligible.map(([, r]) => r.activities[topHabit.id] ? 100 : 0));
+            if (highRate === null || lowRate === null) {
+              paragraphs.push("Aún no hay suficientes registros de energía en días disponibles para esta actividad.");
+              return { label, selected, paragraphs };
+            }
             paragraphs.push(`En tus registros, “${topHabit.name.replace(/\.$/, "")}” aparece ${highRate > lowRate ? "con mayor frecuencia" : highRate < lowRate ? "con menor frecuencia" : "con frecuencia similar"} en días con energía alta frente a días con energía baja. Esta coincidencia no demuestra una relación causal.`);
           } else paragraphs.push("Aún no hay suficientes registros de energía en distintos niveles para comparar con tus hábitos.");
         } else paragraphs.push("Aún no hay suficientes datos para explorar patrones entre energía y hábitos.");
@@ -917,10 +1301,61 @@
         $("#reportCopy").replaceChildren(wrapper);
       }
 
+      function renderCalendar() {
+        const grid = $("#calendarGrid");
+        grid.replaceChildren();
+        $("#calendarMonth").textContent = new Intl.DateTimeFormat("es-MX", { month: "long", year: "numeric" }).format(calendarDate);
+        for (const weekday of ["L", "M", "X", "J", "V", "S", "D"]) {
+          const label = document.createElement("div");
+          label.className = "calendar-weekday";
+          label.setAttribute("role", "columnheader");
+          label.textContent = weekday;
+          grid.append(label);
+        }
+        const monthFirst = new Date(calendarDate.getFullYear(), calendarDate.getMonth(), 1, 12);
+        const firstCell = new Date(monthFirst);
+        firstCell.setDate(firstCell.getDate() - ((firstCell.getDay() + 6) % 7));
+        const today = localDateKey(new Date());
+        const savedDates = new Set(meaningfulRecords().map(([date]) => date));
+        for (let index = 0; index < 42; index++) {
+          const date = new Date(firstCell);
+          date.setDate(firstCell.getDate() + index);
+          const key = localDateKey(date);
+          const applicable = activeActivitiesAt(key);
+          const record = recordFor(key);
+          const percent = applicable.length ? percentFor(record, key) : null;
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "calendar-day";
+          if (date.getMonth() !== calendarDate.getMonth()) button.classList.add("outside");
+          if (key === selectedDate) button.classList.add("selected");
+          if (key === today) button.classList.add("today");
+          if (savedDates.has(key)) button.classList.add("has-record");
+          if (percent > 0) button.classList.add("has-progress");
+          button.textContent = String(date.getDate());
+          button.setAttribute("role", "gridcell");
+          button.setAttribute("aria-label", `${formatDate(key)}${savedDates.has(key) ? `, ${percent === null ? "registro emocional" : `${percent}% completado`}` : ""}`);
+          button.setAttribute("aria-pressed", String(key === selectedDate));
+          button.addEventListener("click", () => {
+            selectedDate = key;
+            calendarDate = new Date(`${key}T12:00:00`);
+            renderDay();
+            refreshAnalytics();
+          });
+          grid.append(button);
+        }
+      }
+
+      function moveCalendarMonth(amount) {
+        calendarDate.setDate(1);
+        calendarDate.setMonth(calendarDate.getMonth() + amount);
+        renderCalendar();
+      }
+
       function renderHistory(records) {
         const filter = $("#historyFilter").value;
         const filtered = records.filter(([, record]) => {
-          if (filter === "habits") return record.activities.some(Boolean);
+          if (filter === "habits") return Object.values(record.activities).some(Boolean);
           if (filter === "reflections") return Boolean(record.mood || record.energy !== null || record.stress !== null || record.wellDone || record.improve || record.reflection);
           return true;
         }).slice().reverse();
@@ -934,14 +1369,18 @@
           return;
         }
         filtered.forEach(([date, record]) => {
-          const completed = record.activities.filter(Boolean).length;
+          const completed = activeActivitiesAt(date).filter((activity) => record.activities[activity.id] === true).length;
+          const total = activeActivitiesAt(date).length;
+          const percent = percentFor(record, date);
           const item = document.createElement("button");
           item.className = "history-item";
           item.type = "button";
-          item.innerHTML = `<span class="history-date">${escapeHTML(formatDate(date))}</span><span class="history-meta">${completed}/17 actividades · ${percentFor(record)}%${record.mood ? ` · Ánimo: ${escapeHTML(record.mood)}` : ""}</span>`;
+          item.innerHTML = `<span class="history-date">${escapeHTML(formatDate(date))}</span><span class="history-meta">${total ? `${completed}/${total} actividades · ${percent}%` : "Sin actividades activas"}${record.mood ? ` · Ánimo: ${escapeHTML(record.mood)}` : ""}</span>`;
           item.addEventListener("click", () => {
             selectedDate = date;
+            calendarDate = new Date(`${date}T12:00:00`);
             renderDay();
+            refreshAnalytics();
             window.scrollTo({ top: 0, behavior: "smooth" });
           });
           list.append(item);
@@ -954,6 +1393,7 @@
         renderCharts(records);
         renderReport();
         renderHistory(records);
+        renderCalendar();
       }
 
       function downloadBlob(filename, content, type) {
@@ -969,8 +1409,8 @@
       }
 
       function exportData() {
-        const payload = { app: "DISCIPLINA", version: 1, exportedAt: new Date().toISOString(), records: data.records };
-        downloadBlob(`disciplina-respaldo-${localDateKey(new Date())}.json`, JSON.stringify(payload, null, 2), "application/json");
+        const payload = { app: "DISCIPLINA", version: 2, exportedAt: new Date().toISOString(), activities: data.activities, records: data.records };
+        downloadBlob(`disciplina-personal-respaldo-${localDateKey(new Date())}.json`, JSON.stringify(payload, null, 2), "application/json");
         showToast("Respaldo JSON descargado. Guárdalo en un lugar seguro.");
       }
 
@@ -980,34 +1420,46 @@
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result));
-            if (!parsed || typeof parsed !== "object" || !parsed.records || typeof parsed.records !== "object" || Array.isArray(parsed.records)) {
-              throw new Error("El archivo no contiene un historial DISCIPLINA válido.");
+            if (!parsed || typeof parsed !== "object" || parsed.app !== "DISCIPLINA" || parsed.version !== 2 ||
+                !Array.isArray(parsed.activities) || !parsed.records || typeof parsed.records !== "object" || Array.isArray(parsed.records)) {
+              throw new Error("El archivo no es un respaldo válido de DISCIPLINA Personal.");
             }
+            const ids = new Set();
+            const activities = parsed.activities.map((item) => {
+              if (!item || typeof item !== "object" || typeof item.id !== "string" || !item.id ||
+                  typeof item.name !== "string" || !item.name.trim() || !Array.isArray(item.periods)) return null;
+              if (ids.has(item.id)) throw new Error("El respaldo contiene actividades duplicadas.");
+              ids.add(item.id);
+              const periods = item.periods.filter((period) => period && validDateKey(period.from) && (!period.to || validDateKey(period.to)))
+                .map((period) => ({ from: period.from, to: period.to || null }));
+              return {
+                id: item.id,
+                name: item.name.trim().slice(0, 100),
+                description: typeof item.description === "string" ? item.description.slice(0, 500) : "",
+                icon: typeof item.icon === "string" ? item.icon.slice(0, 8) : "",
+                goal: typeof item.goal === "string" ? item.goal.slice(0, 100) : "",
+                deletedOn: validDateKey(item.deletedOn) ? item.deletedOn : null,
+                createdAt: validDateKey(item.createdAt) ? item.createdAt : periods[0]?.from || localDateKey(new Date()),
+                periods
+              };
+            }).filter(Boolean);
             const incoming = {};
             for (const [date, value] of Object.entries(parsed.records)) {
               if (!validDateKey(date)) continue;
               const record = cleanRecord(value);
               if (record && recordHasContent(record)) incoming[date] = record;
             }
-            const entries = Object.entries(incoming);
-            if (!entries.length) {
-              showToast("El archivo no contiene registros válidos para importar.", true);
-              return;
-            }
-            const replacementCount = entries.filter(([date]) => Boolean(data.records[date])).length;
-            const message = `Se importarán ${entries.length} registros. ${replacementCount ? `${replacementCount} fecha(s) ya existen y serán reemplazadas.` : "No se reemplazarán fechas existentes."}\n\nLa acción no se puede deshacer. ¿Continuar?`;
+            const message = `Se importarán ${activities.length} actividades y ${Object.keys(incoming).length} registros. El historial actual de esta app será reemplazado.\n\nLa acción no se puede deshacer. ¿Continuar?`;
             if (!window.confirm(message)) return;
-            const next = { ...data.records };
-            for (const [date, record] of entries) next[date] = record;
             const previous = data;
-            data = { version: 1, records: next };
+            data = { version: 2, activities, records: incoming };
             if (!writeData()) {
               data = previous;
               return;
             }
             renderDay();
             refreshAnalytics();
-            showToast(`${entries.length} registros importados. Exporta un nuevo respaldo para conservar los cambios.`);
+            showToast(`${activities.length} actividades y ${Object.keys(incoming).length} registros importados.`);
           } catch (error) {
             console.error("No se pudo importar el historial:", error);
             showToast(error instanceof SyntaxError ? "El archivo no es un JSON válido." : error.message, true);
@@ -1031,6 +1483,7 @@
         $("#datePicker").addEventListener("change", (event) => {
           if (!validDateKey(event.currentTarget.value)) return;
           selectedDate = event.currentTarget.value;
+          calendarDate = new Date(`${selectedDate}T12:00:00`);
           renderDay();
           refreshAnalytics();
         });
